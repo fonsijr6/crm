@@ -1,7 +1,7 @@
 /**
  * Almacenamiento de archivos (fotos y firmas).
  *
- * - Con BLOB_READ_WRITE_TOKEN: Vercel Blob en modo PRIVADO. Los archivos no son
+ * - Con BLOB_READ_WRITE_TOKEN o BLOB_STORE_ID: Vercel Blob en modo PRIVADO. Los archivos no son
  *   accesibles por URL; la aplicación los sirve en /archivos/... tras comprobar permisos.
  * - Sin token, fuera de Vercel (desarrollo y pruebas): carpeta local .almacen-local/.
  * - Sin token en Vercel: error claro, para no perder archivos en silencio.
@@ -14,7 +14,9 @@ import { del, get, put } from "@vercel/blob";
 const PREFIJO_LOCAL = "local:";
 const CARPETA_LOCAL = path.resolve(process.cwd(), ".almacen-local");
 
-const usaBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+// Vercel conecta Blob de dos formas: con una clave (BLOB_READ_WRITE_TOKEN) o, en los
+// almacenes nuevos, con el identificador del almacén (BLOB_STORE_ID) y un token automático.
+const usaBlob = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 /** Ruta local segura (impide salir de la carpeta con "../"). */
 function rutaLocal(ruta: string) {
