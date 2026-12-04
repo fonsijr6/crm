@@ -119,7 +119,7 @@ export const nifOpcional = z
 
 export const codigoPostalOpcional = z
   .string()
-  .refine((v) => v === "" || codigoPostalValido(v), { error: "El código postal debe tener 5 cifras (p. ej. 28001)." })
+  .refine((v) => v === "" || codigoPostalValido(v), { error: "El código postal no es válido: 5 cifras de una provincia española (p. ej. 28001)." })
   .transform(vacioANull);
 
 // ---------------------------------------------------------------------------

@@ -33,7 +33,10 @@ export function PanelEstado({
         <input type="hidden" name="trabajoId" value={trabajoId} />
         <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Estado</h2>
         <Resultado estado={estado} />
+        {/* La clave rehace el desplegable cuando cambia el estado guardado: si no, al reiniciarse
+            el formulario tras guardar volvería al valor con el que se abrió la página. */}
         <Selector
+          key={estadoActual}
           etiqueta="Cambiar a"
           name="estado"
           defaultValue={estadoActual}
@@ -76,6 +79,7 @@ export function PanelAsignacion({
         <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Técnico y cita</h2>
         <Resultado estado={estado} />
         <Selector
+          key={tecnicoId ?? ""}
           etiqueta="Técnico"
           name="tecnicoId"
           defaultValue={tecnicoId ?? ""}
@@ -84,6 +88,7 @@ export function PanelAsignacion({
           errores={estado?.errores?.tecnicoId}
         />
         <Campo
+          key={fechaCita}
           etiqueta="Cita"
           name="fechaCita"
           type="datetime-local"
