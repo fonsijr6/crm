@@ -92,6 +92,11 @@ export const usuarios = pgTable(
     rol: rolUsuario("rol").notNull().default("empleado"),
     oficio: text("oficio"), // especialidad del técnico
     activo: boolean("activo").notNull().default(true),
+    /** true cuando la contraseña la puso el administrador: se pide cambiarla al entrar. */
+    debeCambiarPassword: boolean("debe_cambiar_password").notNull().default(true),
+    /** Protección contra ataques de fuerza bruta en el inicio de sesión. */
+    intentosFallidos: integer("intentos_fallidos").notNull().default(0),
+    bloqueadoHasta: timestamp("bloqueado_hasta", { withTimezone: true }),
     ultimoAcceso: timestamp("ultimo_acceso", { withTimezone: true }),
     ...fechas,
   },
@@ -102,6 +107,28 @@ export const usuarios = pgTable(
       "usuarios_superadmin_sin_empresa",
       sql`(${t.rol} = 'superadmin') = (${t.empresaId} is null)`,
     ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Sesiones (un registro por cada dispositivo con la sesión iniciada)
+// ---------------------------------------------------------------------------
+
+export const sesiones = pgTable(
+  "sesiones",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "cascade" }),
+    /** Hash SHA-256 del token de la cookie; el token en claro solo lo tiene el navegador. */
+    tokenHash: text("token_hash").notNull(),
+    expiraEn: timestamp("expira_en", { withTimezone: true }).notNull(),
+    creadoEn: fechas.creadoEn,
+  },
+  (t) => [
+    uniqueIndex("sesiones_token_unico").on(t.tokenHash),
+    index("sesiones_usuario_idx").on(t.usuarioId),
   ],
 );
 

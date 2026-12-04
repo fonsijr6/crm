@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-zinc-50 px-6 py-24 text-center font-sans dark:bg-black">
@@ -8,7 +10,12 @@ export default function Home() {
         Siniestros, trabajos, clientes y facturas de tu negocio en un solo
         lugar, desde el ordenador o el móvil.
       </p>
-      <p className="text-sm text-zinc-500">Próximamente.</p>
+      <Link
+        href="/login"
+        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+      >
+        Entrar
+      </Link>
     </main>
   );
 }
