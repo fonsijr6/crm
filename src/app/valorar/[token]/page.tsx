@@ -4,10 +4,11 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { empresas, trabajos, usuarios, valoraciones } from "@/db/schema";
 import { hashToken } from "@/lib/valoraciones";
+import { Emblema } from "@/components/marca";
 import { FormularioValoracion } from "./formulario";
 
 export const metadata: Metadata = {
-  title: "Valora nuestro servicio",
+  title: { absolute: "Valora nuestro servicio" },
   // El enlace es privado: que no lo indexen buscadores ni se filtre en la cabecera Referer.
   robots: { index: false, follow: false },
   referrer: "no-referrer",
@@ -15,11 +16,15 @@ export const metadata: Metadata = {
 
 export default function PaginaValorar(props: PageProps<"/valorar/[token]">) {
   return (
-    <main className="flex flex-1 items-start justify-center bg-zinc-50 px-4 py-10 dark:bg-black">
+    <main className="flex flex-1 items-start justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <Suspense fallback={<Caja>Cargando…</Caja>}>
           <Contenido params={props.params} />
         </Suspense>
+        <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-zinc-500">
+          <Emblema className="size-4" />
+          Hecho con Plumiks
+        </p>
       </div>
     </main>
   );
@@ -67,7 +72,7 @@ async function Contenido({ params }: { params: Promise<{ token: string }> }) {
   const tecnico = v.tecnico?.split(" ")[0];
   return (
     <Caja empresa={v.empresa} titulo={tecnico ? `¿Qué tal te atendió ${tecnico}?` : "¿Qué tal nuestro servicio?"}>
-      <p className="mb-5 text-sm text-zinc-600 dark:text-zinc-400">Trabajo: {v.titulo}</p>
+      <p className="mb-5 text-sm text-zinc-600">Trabajo: {v.titulo}</p>
       <FormularioValoracion token={token} />
     </Caja>
   );
@@ -75,10 +80,14 @@ async function Contenido({ params }: { params: Promise<{ token: string }> }) {
 
 function Caja({ titulo, empresa, children }: { titulo?: string; empresa?: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
-      {empresa && <p className="mb-1 text-sm font-semibold text-blue-700 dark:text-blue-400">{empresa}</p>}
-      {titulo && <h1 className="mb-3 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{titulo}</h1>}
-      <div className="text-zinc-700 dark:text-zinc-300">{children}</div>
+    <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_2px_8px_rgb(19_32_28/0.06)]">
+      {empresa && (
+        <p className="rotulo border-b-[5px] border-franja bg-marca-700 px-6 py-4 text-xl text-white">{empresa}</p>
+      )}
+      <div className="p-6">
+      {titulo && <h1 className="mb-3 text-2xl font-extrabold text-zinc-950 [text-wrap:balance]">{titulo}</h1>}
+        <div className="text-zinc-700">{children}</div>
+      </div>
     </div>
   );
 }

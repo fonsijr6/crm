@@ -1,29 +1,27 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Archivo variable con el eje de anchura: normal para la interfaz, ancha para lo rotulado.
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
-  title: "CRM para oficios",
+  title: { default: "Plumiks", template: "%s · Plumiks" },
   description:
-    "Gestión de siniestros, trabajos, clientes y facturas para autónomos y pymes de oficios.",
+    "Gestión de siniestros, trabajos, partes firmados y valoraciones para autónomos y pymes de oficios.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0e5a4a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="es" className={`${archivo.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

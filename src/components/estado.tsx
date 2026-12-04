@@ -12,7 +12,7 @@ export function EtiquetaPrioridad({ prioridad }: { prioridad: "baja" | "normal" 
       className={
         prioridad === "urgente"
           ? "bg-red-600 text-white"
-          : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+          : "bg-red-100 text-red-800"
       }
     >
       {prioridad === "urgente" ? "Urgente" : "Alta"}

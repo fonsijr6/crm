@@ -9,22 +9,26 @@ export function NavegacionPanel({ enlaces }: { enlaces: Enlace[] }) {
   return <BarraNavegacion ruta={usePathname()} enlaces={enlaces} />;
 }
 
-/** La barra sin resaltar nada: se muestra mientras se resuelven la URL y el usuario. */
+/**
+ * La barra sin resaltar nada: se muestra mientras se resuelven la URL y el usuario.
+ * En el móvil se desplaza en horizontal; el borde derecho se difumina para que
+ * se note que hay más secciones.
+ */
 export function BarraNavegacion({ ruta, enlaces }: { ruta: string | null; enlaces: Enlace[] }) {
   return (
-    <nav className="print:hidden min-h-[2.875rem] border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-      <ul className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2">
+    <nav aria-label="Secciones" className="print:hidden min-h-12">
+      <ul className="flex gap-1 overflow-x-auto px-2 [mask-image:linear-gradient(to_right,black_82%,transparent)] [scrollbar-width:none] lg:[mask-image:none]">
         {enlaces.map((e) => {
           const activo = ruta !== null && (e.href === "/panel" ? ruta === "/panel" : ruta.startsWith(e.href));
           return (
-            <li key={e.href}>
+            <li key={e.href} className="last:pr-8 lg:last:pr-0">
               <Link
                 href={e.href}
                 aria-current={activo ? "page" : undefined}
-                className={`block whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition ${
+                className={`block whitespace-nowrap rounded-t-md px-3.5 py-3 text-[0.9375rem] font-semibold transition-colors ${
                   activo
-                    ? "border-blue-600 text-blue-700 dark:text-blue-400"
-                    : "border-transparent text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                    ? "bg-marca-800 text-white shadow-[inset_0_-3px_0_var(--color-franja)]"
+                    : "text-marca-100 hover:bg-marca-800/60 hover:text-white"
                 }`}
               >
                 {e.texto}

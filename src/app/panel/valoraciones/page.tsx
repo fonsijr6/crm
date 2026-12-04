@@ -9,7 +9,7 @@ import { verFecha } from "@/lib/fechas";
 import { Estrellas } from "@/components/estrellas";
 import { Cargando, Encabezado, Tarjeta } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Valoraciones · CRM para oficios" };
+export const metadata: Metadata = { title: "Valoraciones" };
 
 export default function PaginaValoraciones() {
   return (
@@ -80,7 +80,7 @@ async function Valoraciones() {
                   <Estrellas puntuacion={v.puntuacion ?? 0} />
                   <span className="text-xs text-zinc-500">{v.respondidaEn && verFecha(v.respondidaEn)}</span>
                 </div>
-                {v.comentario && <p className="whitespace-pre-line text-sm text-zinc-800 dark:text-zinc-200">«{v.comentario}»</p>}
+                {v.comentario && <p className="whitespace-pre-line text-sm text-zinc-800">«{v.comentario}»</p>}
                 <p className="text-sm text-zinc-500">
                   <Link href={`/panel/trabajos/${v.trabajoId}`} className="hover:underline">
                     #{v.numero} {v.titulo}

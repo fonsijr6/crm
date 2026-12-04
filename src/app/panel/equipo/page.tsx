@@ -10,7 +10,7 @@ import { Cargando, EnlaceBoton, Encabezado, Insignia, Tarjeta } from "@/componen
 import { AccionesEmpleado } from "./acciones-empleado";
 import { Estrellas } from "@/components/estrellas";
 
-export const metadata: Metadata = { title: "Equipo · CRM para oficios" };
+export const metadata: Metadata = { title: "Equipo" };
 
 export default function PaginaEquipo() {
   return (
@@ -70,7 +70,7 @@ async function Equipo() {
             : `${empleados.filter((e) => e.activo).length} ${empleados.filter((e) => e.activo).length === 1 ? "técnico activo" : "técnicos activos"}`
         }
       >
-        <EnlaceBoton href="/panel/equipo/nuevo">+ Nuevo empleado</EnlaceBoton>
+        <EnlaceBoton nuevo href="/panel/equipo/nuevo">Nuevo empleado</EnlaceBoton>
       </Encabezado>
 
       <ul className="space-y-3">
@@ -78,7 +78,7 @@ async function Equipo() {
           <li key={m.id}>
             <Tarjeta className={`flex flex-wrap items-start justify-between gap-4 ${m.activo ? "" : "opacity-70"}`}>
               <div className="min-w-0 space-y-0.5">
-                <p className="flex flex-wrap items-center gap-2 font-medium text-zinc-950 dark:text-zinc-50">
+                <p className="flex flex-wrap items-center gap-2 font-medium text-zinc-950">
                   {m.nombre}
                   {m.rol === "propietario" ? (
                     <span className="text-sm font-normal text-zinc-500">· Responsable (tú)</span>
@@ -86,7 +86,7 @@ async function Equipo() {
                     <Insignia activa={m.activo} si="Activo" no="Desactivado" />
                   )}
                 </p>
-                <p className="break-all text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="break-all text-sm text-zinc-600">
                   {[m.oficio, m.email, m.telefono].filter(Boolean).join(" · ")}
                 </p>
                 <p className="text-xs text-zinc-500">

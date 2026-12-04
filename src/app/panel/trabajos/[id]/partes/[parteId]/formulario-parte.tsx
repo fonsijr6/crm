@@ -31,7 +31,7 @@ export function FormularioParte({ datos }: { datos: Datos }) {
       {estado?.mensaje && <Aviso tipo={estado.ok ? "exito" : "error"}>{estado.mensaje}</Aviso>}
 
       <Tarjeta className="space-y-4">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Trabajo realizado</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Trabajo realizado</h2>
         <div className="grid grid-cols-2 gap-3">
           <Campo etiqueta="Llegada" name="inicio" type="datetime-local" required defaultValue={valor("inicio")} errores={e.inicio} />
           <Campo etiqueta="Salida" name="fin" type="datetime-local" defaultValue={valor("fin")} errores={e.fin} />
@@ -55,7 +55,7 @@ export function FormularioParte({ datos }: { datos: Datos }) {
       </Tarjeta>
 
       <Tarjeta className="space-y-4">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Conformidad del cliente</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Conformidad del cliente</h2>
         <Campo
           etiqueta="Nombre de quien firma"
           name="firmadoPor"
@@ -65,7 +65,7 @@ export function FormularioParte({ datos }: { datos: Datos }) {
         />
         <PanelFirma name="firma" error={e.firma} />
         {datos.trabajoAbierto && (
-          <label className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
+          <label className="flex items-center gap-2 text-sm text-zinc-800">
             <input
               type="checkbox"
               name="finalizar"
@@ -88,7 +88,7 @@ function Botones() {
   const { pending, data } = useFormStatus();
   const pulsado = data?.get("intencion");
   return (
-    <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 dark:border-zinc-800 dark:bg-black/90">
+    <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
       <button type="submit" name="intencion" value="guardar" disabled={pending} className={`${claseBotonSecundario} flex-1 sm:flex-none`}>
         {pending && pulsado === "guardar" ? "Guardando…" : "Guardar"}
       </button>

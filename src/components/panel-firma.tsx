@@ -6,7 +6,15 @@ import { useEffect, useRef, useState } from "react";
  * Recuadro para firmar con el dedo (o el ratón). La firma se guarda como PNG
  * en un campo oculto `name` del formulario; vacío si no se ha firmado.
  */
-export function PanelFirma({ name, error }: { name: string; error?: string[] }) {
+export function PanelFirma({
+  name,
+  error,
+  etiqueta = "Firma del cliente",
+}: {
+  name: string;
+  error?: string[];
+  etiqueta?: string;
+}) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const dibujando = useRef(false);
   const ultimo = useRef<{ x: number; y: number } | null>(null);
@@ -70,8 +78,8 @@ export function PanelFirma({ name, error }: { name: string; error?: string[] }) 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Firma del cliente</span>
-        <button type="button" onClick={borrar} className="text-sm font-medium text-blue-700 hover:underline dark:text-blue-400">
+        <span className="text-sm font-medium text-zinc-800">{etiqueta}</span>
+        <button type="button" onClick={borrar} className="text-sm font-medium text-marca-700 hover:underline">
           Borrar firma
         </button>
       </div>
@@ -83,13 +91,13 @@ export function PanelFirma({ name, error }: { name: string; error?: string[] }) 
         onPointerCancel={terminar}
         aria-label="Recuadro para firmar"
         className={`h-44 w-full touch-none rounded-lg border-2 bg-white ${
-          error?.length ? "border-red-400" : "border-zinc-300 dark:border-zinc-700"
+          error?.length ? "border-red-400" : "border-zinc-300"
         }`}
       />
       <input type="hidden" name={name} value={valor} />
-      <p className="text-xs text-zinc-500">{valor ? "✓ Firmado" : "Firma con el dedo dentro del recuadro."}</p>
+      <p className="text-xs text-zinc-500">{valor ? "Firmado." : "Firma con el dedo dentro del recuadro."}</p>
       {error?.map((m) => (
-        <p key={m} className="text-sm text-red-600 dark:text-red-400">
+        <p key={m} className="text-sm text-red-600">
           {m}
         </p>
       ))}

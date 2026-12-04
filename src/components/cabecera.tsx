@@ -1,19 +1,32 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { salir } from "@/acciones/auth";
 import { usuarioActual } from "@/lib/dal";
+import { Emblema } from "./marca";
 
 /**
- * Barra superior. El marco es estático; el título (si depende de la empresa)
- * y los datos del usuario se cargan en cada petición dentro de <Suspense>.
+ * Cabecera «rotulada»: el campo verde de la carrocería con la insignia y el
+ * nombre del negocio. `children` es la navegación: siempre en su propia fila de
+ * pestañas (desplazable en el móvil), para que el nombre del negocio nunca se corte.
+ * La franja ámbar la pone el layout.
+ * El marco es estático; el nombre y el usuario se cargan dentro de <Suspense>.
  */
-export function Cabecera({ titulo, inicio }: { titulo?: string; inicio: string }) {
+export function Cabecera({ titulo, inicio, children }: { titulo?: string; inicio: string; children?: ReactNode }) {
   return (
-    <header className="print:hidden border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <Suspense fallback={<div className="h-5 w-40 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />}>
+    <header className="print:hidden bg-marca-700 text-white">
+      <div
+        className={`mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 ${
+          children ? "pt-3" : "py-3"
+        }`}
+      >
+        <Suspense fallback={<div className="order-1 h-12 w-56 animate-pulse rounded bg-marca-600" />}>
           <ContenidoCabecera titulo={titulo} inicio={inicio} />
         </Suspense>
+        {children && (
+          <div className="order-3 -mx-4 mt-2 min-w-0 basis-[calc(100%+2rem)]">
+            {children}
+          </div>
+        )}
       </div>
     </header>
   );
@@ -21,27 +34,31 @@ export function Cabecera({ titulo, inicio }: { titulo?: string; inicio: string }
 
 async function ContenidoCabecera({ titulo, inicio }: { titulo?: string; inicio: string }) {
   const usuario = await usuarioActual();
+  const nombre = titulo ?? usuario?.empresaNombre ?? "Mi empresa";
 
   return (
     <>
-      <Link href={inicio} className="min-w-0">
-        <span className="block truncate text-base font-semibold text-zinc-950 dark:text-zinc-50">
-          {titulo ?? usuario?.empresaNombre ?? "Mi empresa"}
+      <Link href={inicio} className="order-1 flex min-w-0 items-center gap-3 rounded-md">
+        <Emblema className="size-10 shrink-0 drop-shadow sm:size-12" />
+        <span className="min-w-0">
+          <span className="rotulo block truncate text-lg sm:text-2xl">{nombre}</span>
+          <span className="block text-[0.6875rem] font-semibold tracking-[0.14em] text-marca-200 uppercase">
+            Plumiks
+          </span>
         </span>
       </Link>
       {usuario && (
-        <div className="flex items-center gap-3">
-          <span className="hidden text-sm text-zinc-600 sm:inline dark:text-zinc-400">{usuario.nombre}</span>
+        <div className="order-2 flex shrink-0 items-center gap-1">
           <Link
             href="/cambiar-password"
-            className="text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+            className="rounded-md px-2.5 py-1.5 text-sm font-medium text-marca-100 hover:bg-marca-800 hover:text-white"
           >
             Contraseña
           </Link>
           <form action={salir}>
             <button
               type="submit"
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-md px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-marca-800"
             >
               Salir
             </button>

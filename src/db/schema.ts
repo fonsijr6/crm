@@ -17,6 +17,8 @@ import {
   index,
   uniqueIndex,
   check,
+  numeric,
+  date,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -339,5 +341,113 @@ export const valoraciones = pgTable(
       "valoraciones_puntuacion_rango",
       sql`${t.puntuacion} is null or ${t.puntuacion} between 1 and 5`,
     ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Lista de precios de cada empresa (servicios y materiales que crea el propio autónomo)
+// ---------------------------------------------------------------------------
+
+/** Tipos de IVA admitidos en España: general, reducido, superreducido y exento. */
+const ivaValido = (columna: unknown) => sql`${columna} in (0, 4, 10, 21)`;
+
+export const conceptos = pgTable(
+  "conceptos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    nombre: text("nombre").notNull(), // p. ej. "Hora de mano de obra", "Cambio de grifo"
+    unidad: text("unidad").notNull().default("ud"), // ud, h, m, m2, m3, kg, l, servicio
+    /** Precio sin IVA, en céntimos (evita errores de redondeo con decimales). */
+    precioCentimos: integer("precio_centimos").notNull(),
+    ivaPorcentaje: smallint("iva_porcentaje").notNull().default(21),
+    ...fechas,
+  },
+  (t) => [
+    index("conceptos_empresa_idx").on(t.empresaId, t.nombre),
+    check("conceptos_precio_positivo", sql`${t.precioCentimos} >= 0`),
+    check("conceptos_iva_valido", ivaValido(t.ivaPorcentaje)),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Presupuestos (se envían por enlace; el cliente los acepta firmando)
+// ---------------------------------------------------------------------------
+
+/** "Caducado" no se guarda: es un presupuesto enviado cuya fecha de validez ya pasó. */
+export const estadoPresupuesto = pgEnum("estado_presupuesto", ["borrador", "enviado", "aceptado", "rechazado"]);
+
+export const presupuestos = pgTable(
+  "presupuestos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    /** Numeración por empresa y año: P-2026-0001, P-2026-0002... */
+    anio: smallint("anio").notNull(),
+    numero: integer("numero").notNull(),
+    clienteId: uuid("cliente_id")
+      .notNull()
+      .references(() => clientes.id, { onDelete: "no action" }),
+    /** Trabajo al que pertenece (o el que se creó al aceptarlo). */
+    trabajoId: uuid("trabajo_id").references(() => trabajos.id, { onDelete: "set null" }),
+    titulo: text("titulo").notNull(),
+    /** Condiciones, plazos, forma de pago... (lo ve el cliente). */
+    notas: text("notas"),
+    estado: estadoPresupuesto("estado").notNull().default("borrador"),
+    validoHasta: date("valido_hasta", { mode: "string" }).notNull(),
+
+    // Totales en céntimos, calculados al guardar desde las líneas.
+    baseCentimos: integer("base_centimos").notNull().default(0),
+    ivaCentimos: integer("iva_centimos").notNull().default(0),
+    totalCentimos: integer("total_centimos").notNull().default(0),
+
+    // Enlace para el cliente: solo guardamos el hash del token.
+    tokenHash: text("token_hash"),
+    enviadoEn: timestamp("enviado_en", { withTimezone: true }),
+
+    // Respuesta del cliente
+    respondidoEn: timestamp("respondido_en", { withTimezone: true }),
+    aceptadoPor: text("aceptado_por"),
+    firmaUrl: text("firma_url"),
+    motivoRechazo: text("motivo_rechazo"),
+
+    creadoPor: uuid("creado_por").references(() => usuarios.id, { onDelete: "set null" }),
+    ...fechas,
+  },
+  (t) => [
+    uniqueIndex("presupuestos_numero_por_empresa").on(t.empresaId, t.anio, t.numero),
+    uniqueIndex("presupuestos_token_unico").on(t.tokenHash),
+    index("presupuestos_empresa_estado_idx").on(t.empresaId, t.estado),
+    index("presupuestos_trabajo_idx").on(t.trabajoId),
+    index("presupuestos_cliente_idx").on(t.clienteId),
+  ],
+);
+
+export const lineasPresupuesto = pgTable(
+  "lineas_presupuesto",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    presupuestoId: uuid("presupuesto_id")
+      .notNull()
+      .references(() => presupuestos.id, { onDelete: "cascade" }),
+    orden: smallint("orden").notNull(),
+    // Copia de los datos (no un enlace a la lista de precios): si el precio cambia
+    // después, el presupuesto ya enviado no se altera.
+    concepto: text("concepto").notNull(),
+    unidad: text("unidad").notNull(),
+    cantidad: numeric("cantidad", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    precioCentimos: integer("precio_centimos").notNull(),
+    ivaPorcentaje: smallint("iva_porcentaje").notNull(),
+  },
+  (t) => [
+    index("lineas_presupuesto_idx").on(t.presupuestoId, t.orden),
+    check("lineas_iva_valido", ivaValido(t.ivaPorcentaje)),
   ],
 );

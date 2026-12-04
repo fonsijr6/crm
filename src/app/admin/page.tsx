@@ -41,34 +41,34 @@ async function ListadoEmpresas() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h1 className="rotulo text-[1.75rem] text-zinc-950 [text-wrap:balance] sm:text-4xl">
             Empresas
           </h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-600">
             {lista.length === 0
               ? "Todavía no has dado de alta ninguna empresa."
               : `${lista.length} en total · ${activas} activas`}
           </p>
         </div>
-        <EnlaceBoton href="/admin/empresas/nueva">+ Nueva empresa</EnlaceBoton>
+        <EnlaceBoton nuevo href="/admin/empresas/nueva">Nueva empresa</EnlaceBoton>
       </div>
 
       {lista.length === 0 ? (
         <Tarjeta className="py-12 text-center">
-          <p className="text-zinc-600 dark:text-zinc-400">
+          <p className="text-zinc-600">
             Da de alta tu primera empresa para que pueda empezar a usar el CRM.
           </p>
         </Tarjeta>
       ) : (
-        <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950">
+        <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
           {lista.map((empresa) => (
             <li key={empresa.id}>
               <Link
                 href={`/admin/empresas/${empresa.id}`}
-                className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-zinc-50"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-zinc-950 dark:text-zinc-50">{empresa.nombre}</p>
+                  <p className="truncate font-medium text-zinc-950">{empresa.nombre}</p>
                   <p className="truncate text-sm text-zinc-500">
                     {[empresa.gremio, empresa.localidad].filter(Boolean).join(" · ") || "Sin datos"}
                     {" · "}

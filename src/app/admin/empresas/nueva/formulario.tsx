@@ -14,15 +14,15 @@ export function FormularioNuevaEmpresa() {
   if (estado?.creada) {
     return (
       <Tarjeta className="space-y-5">
-        <h2 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">Empresa creada</h2>
+        <h2 className="text-lg text-[1.0625rem] font-extrabold text-zinc-950">Empresa creada</h2>
         <PanelCredenciales credenciales={estado.creada.credenciales} />
-        <div className="flex flex-wrap gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+        <div className="flex flex-wrap gap-3 border-t border-zinc-200 pt-4">
           <Link href={`/admin/empresas/${estado.creada.empresaId}`} className={claseBoton}>
             Ver la empresa
           </Link>
           <Link
             href="/admin"
-            className="inline-flex items-center px-2 text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400"
+            className="inline-flex items-center px-2 text-sm font-medium text-zinc-600 hover:text-zinc-950"
           >
             Volver al listado
           </Link>
@@ -36,7 +36,7 @@ export function FormularioNuevaEmpresa() {
       {estado?.mensaje && <Aviso>{estado.mensaje}</Aviso>}
 
       <Tarjeta className="space-y-4">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Datos de la empresa</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Datos de la empresa</h2>
         <Campo etiqueta="Nombre comercial" name="nombre" defaultValue={estado?.valores?.nombre} required errores={e?.nombre} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo etiqueta="NIF / CIF" name="nif" defaultValue={estado?.valores?.nif} autoCapitalize="characters" />
@@ -74,7 +74,7 @@ export function FormularioNuevaEmpresa() {
 
       <Tarjeta className="space-y-4">
         <div>
-          <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Responsable</h2>
+          <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Responsable</h2>
           <p className="text-sm text-zinc-500">
             Será el usuario propietario: gestiona la empresa y da de alta a sus empleados.
           </p>

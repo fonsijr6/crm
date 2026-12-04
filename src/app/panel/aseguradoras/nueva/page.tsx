@@ -4,7 +4,7 @@ import { exigirPropietario } from "@/lib/dal";
 import { FormularioAseguradora } from "@/components/formulario-aseguradora";
 import { Cargando, Encabezado } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Nueva aseguradora · CRM para oficios" };
+export const metadata: Metadata = { title: "Nueva aseguradora" };
 
 export default function PaginaNuevaAseguradora() {
   return (

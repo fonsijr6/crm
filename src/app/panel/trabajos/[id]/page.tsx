@@ -16,8 +16,12 @@ import { GaleriaFotos, SubirFotos } from "@/components/fotos";
 import { EtiquetaEstado, EtiquetaPrioridad } from "@/components/estado";
 import { Cargando, claseBotonSecundario, Encabezado, Tarjeta } from "@/components/ui";
 import { EmpezarParte, PanelAsignacion, PanelEstado, PedirValoracion } from "./paneles";
+import { IconoCita, IconoHecho, IconoMas, IconoTecnico } from "@/components/iconos";
+import { EtiquetaPresupuesto } from "@/components/presupuesto";
+import { listarPresupuestos } from "@/lib/consultas-presupuestos";
+import { verEuros, verNumeroPresupuesto } from "@/lib/importes";
 
-export const metadata: Metadata = { title: "Trabajo · CRM para oficios" };
+export const metadata: Metadata = { title: "Trabajo" };
 
 const tecnico = alias(usuarios, "tecnico");
 
@@ -147,16 +151,16 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         <div className="space-y-6">
           {t.descripcion && (
             <Tarjeta>
-              <h2 className="mb-2 font-semibold text-zinc-950 dark:text-zinc-50">Descripción</h2>
-              <p className="whitespace-pre-line text-sm text-zinc-700 dark:text-zinc-300">{t.descripcion}</p>
+              <h2 className="mb-2 text-[1.0625rem] font-extrabold text-zinc-950">Descripción</h2>
+              <p className="whitespace-pre-line text-sm text-zinc-700">{t.descripcion}</p>
             </Tarjeta>
           )}
 
           <Tarjeta className="space-y-3">
-            <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Cliente</h2>
+            <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Cliente</h2>
             <Dato etiqueta="Nombre">
               {propietario ? (
-                <Link href={`/panel/clientes/${cliente.id}`} className="font-medium text-blue-700 hover:underline dark:text-blue-400">
+                <Link href={`/panel/clientes/${cliente.id}`} className="font-medium text-marca-700 hover:underline">
                   {cliente.nombre}
                 </Link>
               ) : (
@@ -165,7 +169,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             </Dato>
             {cliente.telefono && (
               <Dato etiqueta="Teléfono">
-                <a href={`tel:${cliente.telefono.replace(/\s/g, "")}`} className="text-blue-700 hover:underline dark:text-blue-400">
+                <a href={`tel:${cliente.telefono.replace(/\s/g, "")}`} className="text-marca-700 hover:underline">
                   {cliente.telefono}
                 </a>
               </Dato>
@@ -177,7 +181,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccionCompleta)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-700 hover:underline dark:text-blue-400"
+                  className="text-marca-700 hover:underline"
                 >
                   {direccionCompleta} ↗
                 </a>
@@ -187,7 +191,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
 
           {t.origen === "aseguradora" && (
             <Tarjeta className="space-y-3">
-              <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Siniestro</h2>
+              <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Siniestro</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Dato etiqueta="Aseguradora">{aseguradora?.nombre ?? "—"}</Dato>
                 <Dato etiqueta="Nº de siniestro">{t.numeroSiniestro ?? "—"}</Dato>
@@ -197,7 +201,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                   {t.telefonoPerito && (
                     <>
                       {" · "}
-                      <a href={`tel:${t.telefonoPerito.replace(/\s/g, "")}`} className="text-blue-700 hover:underline dark:text-blue-400">
+                      <a href={`tel:${t.telefonoPerito.replace(/\s/g, "")}`} className="text-marca-700 hover:underline">
                         {t.telefonoPerito}
                       </a>
                     </>
@@ -208,18 +212,18 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           )}
 
           <Tarjeta className="space-y-3">
-            <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Partes de trabajo</h2>
+            <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Partes de trabajo</h2>
             {partes.length === 0 ? (
               <p className="text-sm text-zinc-500">
                 {abierto ? "Aún no hay partes. Empieza uno al llegar a la obra." : "Este trabajo no tiene partes."}
               </p>
             ) : (
-              <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <ul className="divide-y divide-zinc-200">
                 {partes.map((p) => (
                   <li key={p.id}>
                     <Link
                       href={`/panel/trabajos/${t.id}/partes/${p.id}`}
-                      className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-blue-700 dark:hover:text-blue-400"
+                      className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-marca-700"
                     >
                       <span>
                         <span className="font-medium">{verCita(p.inicio)}</span>
@@ -229,9 +233,9 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                         </span>
                       </span>
                       {p.firmadoEn ? (
-                        <span className="shrink-0 text-xs font-medium text-green-700 dark:text-green-400">✓ Firmado</span>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-green-700"><IconoHecho />Firmado</span>
                       ) : (
-                        <span className="shrink-0 text-xs font-medium text-amber-700 dark:text-amber-400">Sin firmar</span>
+                        <span className="shrink-0 text-xs font-medium text-amber-700">Sin firmar</span>
                       )}
                     </Link>
                   </li>
@@ -241,8 +245,16 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             {abierto && <EmpezarParte trabajoId={t.id} />}
           </Tarjeta>
 
+          <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-zinc-200" />}>
+            <PresupuestosDelTrabajo
+              trabajoId={t.id}
+              empresaId={usuario.empresaId}
+              creadoPor={propietario ? undefined : usuario.id}
+            />
+          </Suspense>
+
           <Tarjeta className="space-y-3">
-            <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">
               Fotos {fotos.length > 0 && <span className="text-zinc-400">({fotos.length})</span>}
             </h2>
             <GaleriaFotos
@@ -256,12 +268,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           </Tarjeta>
 
           <Tarjeta>
-            <h2 className="mb-3 font-semibold text-zinc-950 dark:text-zinc-50">Historial</h2>
-            <ol className="space-y-4 border-l-2 border-zinc-200 pl-4 dark:border-zinc-800">
+            <h2 className="mb-3 text-[1.0625rem] font-extrabold text-zinc-950">Historial</h2>
+            <ol className="space-y-4 border-l-2 border-zinc-200 pl-4">
               {historial.map((ev) => (
                 <li key={ev.id} className="relative">
-                  <span className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-                  <p className="text-sm text-zinc-950 dark:text-zinc-50">
+                  <span className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-zinc-300" />
+                  <p className="text-sm text-zinc-950">
                     {ev.estadoNuevo && (
                       <span className="font-medium">
                         {ev.estadoAnterior
@@ -298,12 +310,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           )}
           {(valoracion?.respondidaEn || (propietario && ESTADOS_VALORABLES.includes(t.estado))) && (
             <Tarjeta className="space-y-3">
-              <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Valoración del cliente</h2>
+              <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Valoración del cliente</h2>
               {valoracion?.respondidaEn && valoracion.puntuacion ? (
                 <div className="space-y-1">
                   <Estrellas puntuacion={valoracion.puntuacion} />
                   {valoracion.comentario && (
-                    <p className="whitespace-pre-line text-sm text-zinc-700 dark:text-zinc-300">«{valoracion.comentario}»</p>
+                    <p className="whitespace-pre-line text-sm text-zinc-700">«{valoracion.comentario}»</p>
                   )}
                   <p className="text-xs text-zinc-500">{verFechaHora(valoracion.respondidaEn)}</p>
                 </div>
@@ -322,9 +334,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             </Tarjeta>
           )}
           {(fila.tecnicoNombre || t.fechaCita) && (
-            <p className="px-1 text-sm text-zinc-600 dark:text-zinc-400">
-              {fila.tecnicoNombre ? `👷 ${fila.tecnicoNombre}` : "Sin técnico"}
-              {t.fechaCita && ` · 📅 ${verCita(t.fechaCita)}`}
+            <p className="px-1 text-sm text-zinc-600">
+              <span className="inline-flex items-center gap-1"><IconoTecnico />{fila.tecnicoNombre ?? "Sin técnico"}</span>
+              {t.fechaCita && (
+                <span className="ml-4 inline-flex items-center gap-1"><IconoCita />{verCita(t.fechaCita)}</span>
+              )}
             </p>
           )}
         </div>
@@ -337,7 +351,49 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode })
   return (
     <div className="text-sm">
       <p className="text-zinc-500">{etiqueta}</p>
-      <div className="text-zinc-950 dark:text-zinc-50">{children}</div>
+      <div className="text-zinc-950">{children}</div>
     </div>
+  );
+}
+
+/** Presupuestos del trabajo (un técnico ve los suyos) y el botón para hacer uno nuevo. */
+async function PresupuestosDelTrabajo({
+  trabajoId,
+  empresaId,
+  creadoPor,
+}: {
+  trabajoId: string;
+  empresaId: string;
+  creadoPor?: string;
+}) {
+  const lista = await listarPresupuestos(empresaId, { trabajoId, creadoPor });
+  return (
+    <Tarjeta className="space-y-3">
+      <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Presupuestos</h2>
+      {lista.length === 0 ? (
+        <p className="text-sm text-zinc-500">Sin presupuestos.</p>
+      ) : (
+        <ul className="divide-y divide-zinc-200">
+          {lista.map((p) => (
+            <li key={p.id}>
+              <Link
+                href={`/panel/presupuestos/${p.id}`}
+                className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-marca-700"
+              >
+                <span className="min-w-0">
+                  <span className="cifra text-marca-700">{verNumeroPresupuesto(p.anio, p.numero)}</span>{" "}
+                  <span className="cifra text-zinc-950">{verEuros(p.totalCentimos)}</span>
+                </span>
+                <EtiquetaPresupuesto estado={p.estado} validoHasta={p.validoHasta} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href={`/panel/presupuestos/nuevo?trabajo=${trabajoId}`} className={`${claseBotonSecundario} w-full`}>
+        <IconoMas />
+        Nuevo presupuesto
+      </Link>
+    </Tarjeta>
   );
 }

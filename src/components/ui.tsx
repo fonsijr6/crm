@@ -1,14 +1,15 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { IconoMas, IconoVolver } from "./iconos";
 
 export const claseInput =
-  "block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 shadow-sm outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+  "block w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-500 shadow-sm outline-none transition focus:border-marca-600 focus:ring-2 focus:ring-marca-600/20 disabled:bg-zinc-100";
 
 export const claseBoton =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-md bg-franja px-4 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_1px_2px_rgb(19_32_28/0.18)] transition-colors hover:bg-franja-oscura disabled:cursor-not-allowed disabled:opacity-60";
 
 export const claseBotonSecundario =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800";
+  "inline-flex items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 shadow-[0_1px_2px_rgb(19_32_28/0.08)] transition-colors hover:border-zinc-400 hover:bg-zinc-50 disabled:opacity-60";
 
 type CampoProps = ComponentProps<"input"> & {
   etiqueta: string;
@@ -44,7 +45,7 @@ export function Campo({ etiqueta, errores, ayuda, id, name, ...props }: CampoPro
 
 function EtiquetaCampo({ htmlFor, texto, obligatorio }: { htmlFor: string; texto: string; obligatorio?: boolean }) {
   return (
-    <label htmlFor={htmlFor} className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+    <label htmlFor={htmlFor} className="block text-sm font-medium text-zinc-800">
       {texto}
       {obligatorio && <span className="text-red-600"> *</span>}
     </label>
@@ -123,14 +124,15 @@ export function Encabezado({
   return (
     <div className="space-y-2">
       {volver && (
-        <Link href={volver.href} className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-          ← {volver.texto}
+        <Link href={volver.href} className="inline-flex items-center gap-1 text-sm font-medium text-zinc-600 hover:text-marca-700">
+          <IconoVolver />
+          {volver.texto}
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{titulo}</h1>
-          {subtitulo && <div className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{subtitulo}</div>}
+          <h1 className="rotulo text-[1.75rem] text-zinc-950 [text-wrap:balance] sm:text-4xl">{titulo}</h1>
+          {subtitulo && <div className="mt-1 text-sm text-zinc-600">{subtitulo}</div>}
         </div>
         {children && <div className="flex flex-wrap gap-2">{children}</div>}
       </div>
@@ -140,7 +142,7 @@ export function Encabezado({
 
 export function Pastilla({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>
+    <span className={`inline-flex shrink-0 items-center rounded px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide uppercase ${className}`}>
       {children}
     </span>
   );
@@ -149,7 +151,7 @@ export function Pastilla({ className, children }: { className: string; children:
 export function Tarjeta({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950 ${className}`}
+      className={`rounded-xl border border-zinc-200 bg-white p-5 ${className}`}
     >
       {children}
     </div>
@@ -164,10 +166,10 @@ export function Aviso({
   children: ReactNode;
 }) {
   const estilos = {
-    error: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200",
+    error: "border-red-200 bg-red-50 text-red-800",
     exito:
-      "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200",
-    info: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200",
+      "border-green-200 bg-green-50 text-green-800",
+    info: "border-marca-200 bg-marca-50 text-marca-800",
   }[tipo];
   return (
     <div role={tipo === "error" ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-sm ${estilos}`}>
@@ -179,10 +181,10 @@ export function Aviso({
 export function Insignia({ activa, si, no }: { activa: boolean; si: string; no: string }) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+      className={`inline-flex rounded px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide uppercase ${
         activa
-          ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-          : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+          ? "bg-green-100 text-green-800"
+          : "bg-zinc-200 text-zinc-700"
       }`}
     >
       {activa ? si : no}
@@ -194,17 +196,19 @@ export function Insignia({ activa, si, no }: { activa: boolean; si: string; no: 
 export function Cargando({ lineas = 3 }: { lineas?: number }) {
   return (
     <div className="animate-pulse space-y-3" aria-busy="true" aria-label="Cargando">
-      <div className="h-7 w-48 rounded bg-zinc-200 dark:bg-zinc-800" />
+      <div className="h-7 w-48 rounded bg-zinc-200" />
       {Array.from({ length: lineas }, (_, i) => (
-        <div key={i} className="h-16 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+        <div key={i} className="h-16 rounded-xl bg-zinc-200" />
       ))}
     </div>
   );
 }
 
-export function EnlaceBoton({ href, children }: { href: string; children: ReactNode }) {
+/** Botón-enlace principal. `nuevo` le pone delante el icono de crear. */
+export function EnlaceBoton({ href, nuevo = false, children }: { href: string; nuevo?: boolean; children: ReactNode }) {
   return (
     <Link href={href} className={claseBoton}>
+      {nuevo && <IconoMas />}
       {children}
     </Link>
   );

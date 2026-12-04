@@ -7,6 +7,7 @@ import { asignarTrabajo, cambiarEstado } from "@/acciones/trabajos";
 import { ESTADOS, nombreEstado, type Estado } from "@/lib/etiquetas";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { AreaTexto, Aviso, Campo, claseBotonSecundario, Selector, Tarjeta } from "@/components/ui";
+import { IconoEstrella, IconoHecho, IconoParte } from "@/components/iconos";
 
 /** Mensaje de la acción: verde si fue bien, rojo si hubo error. */
 function Resultado({ estado }: { estado: Awaited<ReturnType<typeof cambiarEstado>> }) {
@@ -30,7 +31,7 @@ export function PanelEstado({
     <Tarjeta>
       <form action={accion} className="space-y-3">
         <input type="hidden" name="trabajoId" value={trabajoId} />
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Estado</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Estado</h2>
         <Resultado estado={estado} />
         <Selector
           etiqueta="Cambiar a"
@@ -71,7 +72,7 @@ export function PanelAsignacion({
     <Tarjeta>
       <form action={accion} className="space-y-3">
         <input type="hidden" name="trabajoId" value={trabajoId} />
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Técnico y cita</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Técnico y cita</h2>
         <Resultado estado={estado} />
         <Selector
           etiqueta="Técnico"
@@ -104,7 +105,8 @@ export function EmpezarParte({ trabajoId }: { trabajoId: string }) {
       <input type="hidden" name="trabajoId" value={trabajoId} />
       <Resultado estado={estado} />
       <BotonEnviar className="w-full py-3 text-base" textoPendiente="Creando parte…">
-        🛠️ Empezar parte de trabajo
+        <IconoParte />
+        Empezar parte de trabajo
       </BotonEnviar>
     </form>
   );
@@ -136,7 +138,14 @@ export function PedirValoracion({ trabajoId, pendiente }: { trabajoId: string; p
           }}
           className={`${claseBotonSecundario} w-full`}
         >
-          {copiado ? "✓ Enlace copiado" : "Copiar enlace"}
+          {copiado ? (
+            <>
+              <IconoHecho />
+              Enlace copiado
+            </>
+          ) : (
+            "Copiar enlace"
+          )}
         </button>
         <p className="break-all text-xs text-zinc-500">{estado.enlace}</p>
         <p className="text-xs text-zinc-500">
@@ -150,9 +159,16 @@ export function PedirValoracion({ trabajoId, pendiente }: { trabajoId: string; p
     <form action={accion} className="space-y-2">
       <input type="hidden" name="trabajoId" value={trabajoId} />
       {estado?.mensaje && <Aviso>{estado.mensaje}</Aviso>}
-      {pendiente && <p className="text-sm text-zinc-600 dark:text-zinc-400">{pendiente}</p>}
+      {pendiente && <p className="text-sm text-zinc-600">{pendiente}</p>}
       <BotonEnviar secundario={!!pendiente} className="w-full" textoPendiente="Generando enlace…">
-        {pendiente ? "Generar un enlace nuevo" : "⭐ Pedir valoración al cliente"}
+        {pendiente ? (
+          "Generar un enlace nuevo"
+        ) : (
+          <>
+            <IconoEstrella />
+            Pedir valoración al cliente
+          </>
+        )}
       </BotonEnviar>
     </form>
   );

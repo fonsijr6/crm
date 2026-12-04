@@ -14,7 +14,7 @@ import { BotonBorrar } from "@/components/boton-borrar";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, claseBotonSecundario, EnlaceBoton, Encabezado, Tarjeta } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Cliente · CRM para oficios" };
+export const metadata: Metadata = { title: "Cliente" };
 
 export default function PaginaCliente(props: PageProps<"/panel/clientes/[id]">) {
   return (
@@ -45,7 +45,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     [
       "Teléfono",
       c.telefono ? (
-        <a href={`tel:${c.telefono.replace(/\s/g, "")}`} className="text-blue-700 hover:underline dark:text-blue-400">
+        <a href={`tel:${c.telefono.replace(/\s/g, "")}`} className="text-marca-700 hover:underline">
           {c.telefono}
         </a>
       ) : null,
@@ -61,7 +61,10 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         <Link href={`/panel/clientes/${c.id}/editar`} className={claseBotonSecundario}>
           Editar
         </Link>
-        <EnlaceBoton href={`/panel/trabajos/nuevo?cliente=${c.id}`}>+ Nuevo trabajo</EnlaceBoton>
+        <Link href={`/panel/presupuestos/nuevo?cliente=${c.id}`} className={claseBotonSecundario}>
+          Nuevo presupuesto
+        </Link>
+        <EnlaceBoton nuevo href={`/panel/trabajos/nuevo?cliente=${c.id}`}>Nuevo trabajo</EnlaceBoton>
       </Encabezado>
 
       <Tarjeta>
@@ -69,19 +72,19 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           {datos.map(([etiqueta, valor]) => (
             <div key={etiqueta}>
               <dt className="text-zinc-500">{etiqueta}</dt>
-              <dd className="text-zinc-950 dark:text-zinc-50">{valor ?? "—"}</dd>
+              <dd className="text-zinc-950">{valor ?? "—"}</dd>
             </div>
           ))}
         </dl>
         {c.notas && (
-          <p className="mt-4 whitespace-pre-line border-t border-zinc-200 pt-4 text-sm text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
+          <p className="mt-4 whitespace-pre-line border-t border-zinc-200 pt-4 text-sm text-zinc-700">
             {c.notas}
           </p>
         )}
       </Tarjeta>
 
       <section className="space-y-3">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Trabajos ({trabajosCliente.length})</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Trabajos ({trabajosCliente.length})</h2>
         <ListaTrabajos trabajos={trabajosCliente} vacio="Este cliente todavía no tiene trabajos." />
       </section>
 

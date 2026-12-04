@@ -14,7 +14,7 @@ export function FormularioEmpleado() {
   if (estado?.credenciales) {
     return (
       <div className="space-y-4">
-        <p className="font-medium text-zinc-950 dark:text-zinc-50">{estado.credenciales.nombre} ya forma parte de tu equipo.</p>
+        <p className="font-medium text-zinc-950">{estado.credenciales.nombre} ya forma parte de tu equipo.</p>
         <PanelCredenciales credenciales={estado.credenciales} />
         <div className="flex flex-wrap gap-2">
           <Link href="/panel/equipo" className={claseBotonSecundario}>
@@ -49,7 +49,7 @@ export function FormularioEmpleado() {
           <Campo etiqueta="Teléfono" name="telefono" type="tel" defaultValue={v.telefono} />
           <Campo etiqueta="Oficio" name="oficio" placeholder="Fontanero, electricista…" defaultValue={v.oficio} />
         </div>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-zinc-600">
           Se generará una contraseña temporal que el empleado tendrá que cambiar la primera vez que entre. Solo verá los
           trabajos que le asignes.
         </p>

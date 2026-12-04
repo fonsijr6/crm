@@ -29,14 +29,14 @@ export const nombreEstado: Record<Estado, string> = {
 };
 
 export const colorEstado: Record<Estado, string> = {
-  nuevo: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
-  asignado: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300",
-  en_curso: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  pendiente: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300",
-  finalizado: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-  facturado: "bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300",
-  cobrado: "bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100",
-  cancelado: "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+  nuevo: "bg-zinc-200 text-zinc-800",
+  asignado: "bg-white text-zinc-950 ring-1 ring-inset ring-zinc-950",
+  en_curso: "bg-franja-suave text-amber-900",
+  pendiente: "bg-orange-100 text-orange-800",
+  finalizado: "bg-marca-100 text-marca-800",
+  facturado: "bg-marca-700 text-white",
+  cobrado: "bg-zinc-950 text-white",
+  cancelado: "bg-zinc-100 text-zinc-600 line-through",
 };
 
 export const PRIORIDADES = ["baja", "normal", "alta", "urgente"] as const;

@@ -1,3 +1,4 @@
+import { IconoVolver } from "@/components/iconos";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -11,13 +12,14 @@ export default function PaginaNuevaEmpresa() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <Link href="/admin" className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-          ← Empresas
+        <Link href="/admin" className="inline-flex items-center gap-1 text-sm font-medium text-zinc-600 hover:text-marca-700">
+          <IconoVolver />
+          Empresas
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <h1 className="mt-2 rotulo text-[1.75rem] text-zinc-950 [text-wrap:balance] sm:text-4xl">
           Nueva empresa
         </h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-zinc-600">
           Se crea la empresa y el usuario del responsable con una contraseña temporal.
         </p>
       </div>

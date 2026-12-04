@@ -13,7 +13,7 @@ import { FormularioAseguradora } from "@/components/formulario-aseguradora";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, Encabezado } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Aseguradora · CRM para oficios" };
+export const metadata: Metadata = { title: "Aseguradora" };
 
 export default function PaginaAseguradora(props: PageProps<"/panel/aseguradoras/[id]">) {
   return (
@@ -52,7 +52,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       <FormularioAseguradora aseguradora={a} />
 
       <section className="space-y-3">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Siniestros ({siniestros.length})</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Siniestros ({siniestros.length})</h2>
         <ListaTrabajos trabajos={siniestros} vacio="Ningún siniestro de esta aseguradora todavía." />
       </section>
 

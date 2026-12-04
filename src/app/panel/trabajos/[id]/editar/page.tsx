@@ -11,7 +11,7 @@ import { aInputFecha } from "@/lib/fechas";
 import { FormularioTrabajo } from "@/components/formulario-trabajo";
 import { Cargando, Encabezado } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Editar trabajo · CRM para oficios" };
+export const metadata: Metadata = { title: "Editar trabajo" };
 
 export default function PaginaEditarTrabajo(props: PageProps<"/panel/trabajos/[id]/editar">) {
   return (

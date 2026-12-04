@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Credenciales } from "@/acciones/admin";
 import { Aviso, claseBotonSecundario } from "./ui";
+import { IconoHecho } from "./iconos";
 
 /** Muestra una vez las credenciales generadas, con un botón para copiarlas y enviarlas al cliente. */
 export function PanelCredenciales({ credenciales }: { credenciales: Credenciales }) {
@@ -24,14 +25,21 @@ export function PanelCredenciales({ credenciales }: { credenciales: Credenciales
       <Aviso tipo="exito">
         Guarda o envía estas credenciales ahora: <strong>la contraseña no se volverá a mostrar</strong>.
       </Aviso>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-sm">
         <dt className="text-zinc-500">Email</dt>
-        <dd className="font-mono break-all text-zinc-950 dark:text-zinc-50">{credenciales.email}</dd>
+        <dd className="font-mono break-all text-zinc-950">{credenciales.email}</dd>
         <dt className="text-zinc-500">Contraseña</dt>
-        <dd className="font-mono text-zinc-950 dark:text-zinc-50">{credenciales.password}</dd>
+        <dd className="font-mono text-zinc-950">{credenciales.password}</dd>
       </dl>
       <button type="button" onClick={copiar} className={claseBotonSecundario}>
-        {copiado ? "✓ Copiado" : "Copiar mensaje con los datos de acceso"}
+        {copiado ? (
+          <>
+            <IconoHecho />
+            Copiado
+          </>
+        ) : (
+          "Copiar mensaje con los datos de acceso"
+        )}
       </button>
     </div>
   );

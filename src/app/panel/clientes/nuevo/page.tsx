@@ -4,7 +4,7 @@ import { exigirPropietario } from "@/lib/dal";
 import { FormularioCliente } from "@/components/formulario-cliente";
 import { Cargando, Encabezado } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Nuevo cliente · CRM para oficios" };
+export const metadata: Metadata = { title: "Nuevo cliente" };
 
 export default function PaginaNuevoCliente() {
   return (

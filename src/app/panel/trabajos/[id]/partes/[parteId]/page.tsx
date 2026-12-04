@@ -12,8 +12,9 @@ import { GaleriaFotos, SubirFotos, type Foto } from "@/components/fotos";
 import { Cargando, claseBoton, Encabezado, Tarjeta } from "@/components/ui";
 import { BorrarParte } from "./botones";
 import { FormularioParte } from "./formulario-parte";
+import { IconoDocumento } from "@/components/iconos";
 
-export const metadata: Metadata = { title: "Parte de trabajo · CRM para oficios" };
+export const metadata: Metadata = { title: "Parte de trabajo" };
 
 export default function PaginaParte(props: PageProps<"/panel/trabajos/[id]/partes/[parteId]">) {
   return (
@@ -75,12 +76,13 @@ async function Parte({ params }: { params: Promise<{ id: string; parteId: string
         <Encabezado
           volver={{ href: `/panel/trabajos/${parte.trabajoId}`, texto: `Trabajo #${datos.numero}` }}
           titulo="Parte de trabajo"
-          subtitulo={`${verFecha(parte.inicio)} · ${datos.tecnico ?? "Sin técnico"}${firmado ? " · ✓ Firmado" : ""}`}
+          subtitulo={`${verFecha(parte.inicio)} · ${datos.tecnico ?? "Sin técnico"}${firmado ? " · Firmado" : ""}`}
         >
           {firmado && (
             // Enlace normal (no JavaScript): funciona en cualquier móvil y descarga un PDF real.
             <a href={`/archivos/parte/${parte.id}/pdf`} download className={claseBoton}>
-              📄 Descargar PDF
+              <IconoDocumento />
+              Descargar PDF
             </a>
           )}
         </Encabezado>
@@ -109,14 +111,14 @@ async function Parte({ params }: { params: Promise<{ id: string; parteId: string
       </Tarjeta>
 
       <Tarjeta className="space-y-5">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Fotos</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Fotos</h2>
         <section className="space-y-2">
-          <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Antes</h3>
+          <h3 className="text-sm font-medium text-zinc-700">Antes</h3>
           <GaleriaFotos fotos={antes} vacio={firmado ? "Sin fotos." : undefined} />
           {!firmado && <SubirFotos trabajoId={parte.trabajoId} parteId={parte.id} tipo="foto_antes" texto="Añadir fotos de antes" />}
         </section>
         <section className="space-y-2">
-          <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Después</h3>
+          <h3 className="text-sm font-medium text-zinc-700">Después</h3>
           <GaleriaFotos fotos={despues} vacio={firmado ? "Sin fotos." : undefined} />
           {!firmado && (
             <SubirFotos trabajoId={parte.trabajoId} parteId={parte.id} tipo="foto_despues" texto="Añadir fotos de después" />
@@ -142,9 +144,9 @@ async function Parte({ params }: { params: Promise<{ id: string; parteId: string
             <img
               src={`/archivos/firma/${parte.id}`}
               alt={`Firma de ${datos.firmadoPor}`}
-              className="h-32 w-auto rounded border border-zinc-200 bg-white dark:border-zinc-800"
+              className="h-32 w-auto rounded border border-zinc-200 bg-white"
             />
-            <p className="font-medium text-zinc-950 dark:text-zinc-50">{datos.firmadoPor}</p>
+            <p className="font-medium text-zinc-950">{datos.firmadoPor}</p>
             <p className="text-zinc-500">Firmado el {verFechaHora(parte.firmadoEn!)}</p>
           </Tarjeta>
         </>
@@ -176,7 +178,7 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode })
   return (
     <div>
       <p className="text-zinc-500">{etiqueta}</p>
-      <div className="text-zinc-950 dark:text-zinc-50">{children}</div>
+      <div className="text-zinc-950">{children}</div>
     </div>
   );
 }

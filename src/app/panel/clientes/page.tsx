@@ -9,7 +9,7 @@ import { nombreTipoCliente } from "@/lib/etiquetas";
 import { patronBusqueda } from "@/lib/formularios";
 import { Cargando, claseBotonSecundario, claseInput, EnlaceBoton, Encabezado, Tarjeta } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Clientes · CRM para oficios" };
+export const metadata: Metadata = { title: "Clientes" };
 
 type Busqueda = Promise<Record<string, string | string[] | undefined>>;
 
@@ -17,7 +17,7 @@ export default function PaginaClientes(props: PageProps<"/panel/clientes">) {
   return (
     <div className="space-y-5">
       <Encabezado titulo="Clientes">
-        <EnlaceBoton href="/panel/clientes/nuevo">+ Nuevo cliente</EnlaceBoton>
+        <EnlaceBoton nuevo href="/panel/clientes/nuevo">Nuevo cliente</EnlaceBoton>
       </Encabezado>
       <Suspense fallback={<Cargando />}>
         <Listado searchParams={props.searchParams} />
@@ -78,19 +78,19 @@ async function Listado({ searchParams }: { searchParams: Busqueda }) {
       </form>
 
       {lista.length === 0 ? (
-        <Tarjeta className="py-10 text-center text-sm text-zinc-600 dark:text-zinc-400">
+        <Tarjeta className="py-10 text-center text-sm text-zinc-600">
           {busqueda ? `No hay clientes que coincidan con «${busqueda}».` : "Todavía no tienes clientes."}
         </Tarjeta>
       ) : (
-        <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950">
+        <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
           {lista.map((c) => (
             <li key={c.id}>
               <Link
                 href={`/panel/clientes/${c.id}`}
-                className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-zinc-50"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-zinc-950 dark:text-zinc-50">{c.nombre}</p>
+                  <p className="truncate font-medium text-zinc-950">{c.nombre}</p>
                   <p className="truncate text-sm text-zinc-500">
                     {[c.telefono, c.localidad, c.tipo !== "particular" ? nombreTipoCliente[c.tipo] : null]
                       .filter(Boolean)

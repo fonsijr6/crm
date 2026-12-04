@@ -1,7 +1,6 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { headers } from "next/headers";
 import { refresh, revalidatePath } from "next/cache";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
@@ -9,6 +8,7 @@ import { db } from "@/db";
 import { clientes, empresas, eventosTrabajo, trabajos, usuarios, valoraciones } from "@/db/schema";
 import { exigirPropietario } from "@/lib/dal";
 import { texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { origenPublico } from "@/lib/enlaces";
 import { trabajoDeEmpresa } from "@/lib/pertenencia";
 import { DIAS_VALIDEZ_VALORACION, ESTADOS_VALORABLES, hashToken, telefonoWhatsApp } from "@/lib/valoraciones";
 
@@ -16,13 +16,6 @@ export type EstadoPedirValoracion =
   | (NonNullable<EstadoFormulario> & { enlace?: string; whatsapp?: string })
   | undefined;
 
-/** Dirección pública de la web (la del dominio por el que ha entrado el responsable). */
-async function origen() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const protocolo = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${protocolo}://${host}`;
-}
 
 // ---------------------------------------------------------------------------
 // Pedir valoración (responsable): genera un enlace de un solo uso
@@ -69,7 +62,7 @@ export async function pedirValoracion(_: EstadoPedirValoracion, formData: FormDa
     .leftJoin(usuarios, eq(usuarios.id, trabajos.tecnicoId))
     .where(eq(trabajos.id, trabajo.id));
 
-  const enlace = `${await origen()}/valorar/${token}`;
+  const enlace = `${await origenPublico()}/valorar/${token}`;
   const nombreCliente = datos.cliente.split(" ")[0];
   const quien = datos.tecnico ? `te atendió ${datos.tecnico.split(" ")[0]}` : "fue nuestro trabajo";
   const mensaje =

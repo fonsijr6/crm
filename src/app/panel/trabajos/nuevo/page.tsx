@@ -5,7 +5,7 @@ import { opcionesFormulario } from "@/lib/consultas";
 import { FormularioTrabajo } from "@/components/formulario-trabajo";
 import { Cargando, Encabezado } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Nuevo trabajo · CRM para oficios" };
+export const metadata: Metadata = { title: "Nuevo trabajo" };
 
 type Busqueda = Promise<Record<string, string | string[] | undefined>>;
 

@@ -9,7 +9,7 @@ import { exigirPropietario } from "@/lib/dal";
 import { FormularioCliente } from "@/components/formulario-cliente";
 import { Cargando, Encabezado } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Editar cliente · CRM para oficios" };
+export const metadata: Metadata = { title: "Editar cliente" };
 
 export default function PaginaEditarCliente(props: PageProps<"/panel/clientes/[id]/editar">) {
   return (

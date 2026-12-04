@@ -76,19 +76,19 @@ export function FormularioTrabajo({
             onClick={() => setOrigen(valor)}
             className={`rounded-xl border-2 p-4 text-left transition ${
               origen === valor
-                ? "border-blue-600 bg-blue-50 dark:bg-blue-950"
-                : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950"
+                ? "border-marca-600 bg-marca-50"
+                : "border-zinc-200 bg-white hover:border-zinc-300"
             }`}
           >
-            <span className="block font-semibold text-zinc-950 dark:text-zinc-50">{titulo}</span>
-            <span className="block text-sm text-zinc-600 dark:text-zinc-400">{texto}</span>
+            <span className="block font-semibold text-zinc-950">{titulo}</span>
+            <span className="block text-sm text-zinc-600">{texto}</span>
           </button>
         ))}
       </div>
 
       {/* Qué hay que hacer */}
       <Tarjeta className="space-y-4">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Trabajo</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Trabajo</h2>
         <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
           <Campo
             etiqueta="Título"
@@ -116,7 +116,7 @@ export function FormularioTrabajo({
 
       {/* Cliente */}
       <Tarjeta className="space-y-4">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">
           {esSiniestro ? "Asegurado / cliente" : "Cliente"}
         </h2>
         <Selector
@@ -136,7 +136,7 @@ export function FormularioTrabajo({
           errores={e?.clienteId}
         />
         {clienteId === NUEVO && (
-          <div className="grid gap-4 rounded-lg bg-zinc-50 p-4 sm:grid-cols-3 dark:bg-zinc-900">
+          <div className="grid gap-4 rounded-lg bg-zinc-50 p-4 sm:grid-cols-3">
             <Campo
               etiqueta="Nombre"
               name="nuevoClienteNombre"
@@ -174,7 +174,7 @@ export function FormularioTrabajo({
       {/* Datos del siniestro */}
       {esSiniestro && (
         <Tarjeta className="space-y-4">
-          <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Datos del siniestro</h2>
+          <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Datos del siniestro</h2>
           <Selector
             etiqueta="Aseguradora"
             name="aseguradoraId"
@@ -217,7 +217,7 @@ export function FormularioTrabajo({
 
       {/* Planificación */}
       <Tarjeta className="space-y-4">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Planificación</h2>
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Planificación</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Selector
             etiqueta="Técnico"

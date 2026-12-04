@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { borrarFoto, subirFoto } from "@/acciones/partes";
 import { Aviso } from "./ui";
+import { IconoCamara, IconoCerrar } from "./iconos";
 
 const LADO_MAXIMO = 1600; // px: suficiente para ver detalles y que pese ~300 KB
 const CALIDAD = 0.82;
@@ -69,11 +70,12 @@ export function SubirFotos({
   return (
     <div className="space-y-2">
       <label
-        className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-300 px-3 py-3 text-sm font-medium text-zinc-700 hover:border-blue-400 hover:text-blue-700 dark:border-zinc-700 dark:text-zinc-300 ${
+        className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-300 px-3 py-3 text-sm font-medium text-zinc-700 hover:border-marca-400 hover:text-marca-700 ${
           pendientes > 0 ? "pointer-events-none opacity-60" : ""
         }`}
       >
-        📷 {pendientes > 0 ? `Subiendo ${pendientes} ${pendientes === 1 ? "foto" : "fotos"}…` : texto}
+        <IconoCamara />
+        {pendientes > 0 ? `Subiendo ${pendientes} ${pendientes === 1 ? "foto" : "fotos"}…` : texto}
         <input type="file" accept="image/*" multiple className="sr-only" onChange={alElegir} disabled={pendientes > 0} />
       </label>
       {error && <Aviso>{error}</Aviso>}
@@ -110,7 +112,7 @@ function Miniatura({ foto }: { foto: Foto }) {
           src={`/archivos/${foto.id}`}
           alt="Foto del trabajo"
           loading="lazy"
-          className="aspect-square w-full rounded-lg border border-zinc-200 bg-zinc-100 object-cover dark:border-zinc-800 dark:bg-zinc-900"
+          className="aspect-square w-full rounded-lg border border-zinc-200 bg-zinc-100 object-cover"
         />
       </a>
       {foto.puedeBorrar && (
@@ -125,9 +127,9 @@ function Miniatura({ foto }: { foto: Foto }) {
           <button
             type="submit"
             aria-label="Borrar foto"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-sm text-white hover:bg-red-600"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-950/70 text-white hover:bg-red-600"
           >
-            ✕
+            <IconoCerrar className="size-4" />
           </button>
         </form>
       )}

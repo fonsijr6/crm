@@ -1,3 +1,4 @@
+import { IconoVolver } from "@/components/iconos";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -69,11 +70,12 @@ async function DetalleEmpresa({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin" className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-          ← Empresas
+        <Link href="/admin" className="inline-flex items-center gap-1 text-sm font-medium text-zinc-600 hover:text-marca-700">
+          <IconoVolver />
+          Empresas
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h1 className="rotulo text-[1.75rem] text-zinc-950 [text-wrap:balance] sm:text-4xl">
             {empresa.nombre}
           </h1>
           <Insignia activa={empresa.activa} si="Activa" no="Suspendida" />
@@ -85,19 +87,19 @@ async function DetalleEmpresa({ params }: { params: Promise<{ id: string }> }) {
           {datos.map(([etiqueta, valor]) => (
             <div key={etiqueta}>
               <dt className="text-zinc-500">{etiqueta}</dt>
-              <dd className="text-zinc-950 dark:text-zinc-50">{valor ?? "—"}</dd>
+              <dd className="text-zinc-950">{valor ?? "—"}</dd>
             </div>
           ))}
         </dl>
       </Tarjeta>
 
       <Tarjeta className="space-y-4">
-        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Usuarios</h2>
-        <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Usuarios</h2>
+        <ul className="divide-y divide-zinc-200">
           {equipo.map((u) => (
             <li key={u.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="font-medium text-zinc-950 dark:text-zinc-50">
+                <p className="font-medium text-zinc-950">
                   {u.nombre}{" "}
                   <span className="text-sm font-normal text-zinc-500">· {nombreRol[u.rol]}</span>
                   {!u.activo && <span className="text-sm font-normal text-red-600"> · Desactivado</span>}
@@ -115,7 +117,7 @@ async function DetalleEmpresa({ params }: { params: Promise<{ id: string }> }) {
 
       <Tarjeta className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">
+          <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">
             {empresa.activa ? "Suspender acceso" : "Reactivar acceso"}
           </h2>
           <p className="text-sm text-zinc-500">

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { enviarValoracion } from "@/acciones/valoraciones";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { AreaTexto, Aviso } from "@/components/ui";
+import { IconoEstrella } from "@/components/iconos";
 
 const TEXTOS = ["", "Muy mal", "Mal", "Normal", "Bien", "¡Excelente!"];
 
@@ -16,8 +17,12 @@ export function FormularioValoracion({ token }: { token: string }) {
   if (estado?.ok) {
     return (
       <div className="space-y-2 text-center">
-        <p className="text-4xl text-amber-400">{"★".repeat(puntuacion)}</p>
-        <p className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">¡Muchas gracias!</p>
+        <p className="flex justify-center gap-1 text-franja">
+          {Array.from({ length: puntuacion }, (_, i) => (
+            <IconoEstrella key={i} className="size-9" />
+          ))}
+        </p>
+        <p className="text-lg font-semibold text-zinc-950">¡Muchas gracias!</p>
         <p className="text-sm">Tu valoración nos ayuda a seguir mejorando.</p>
       </div>
     );
@@ -35,8 +40,8 @@ export function FormularioValoracion({ token }: { token: string }) {
             <label
               key={n}
               onMouseEnter={() => setEncima(n)}
-              className={`cursor-pointer select-none px-1 text-5xl leading-none transition ${
-                n <= mostrada ? "text-amber-400" : "text-zinc-300 dark:text-zinc-700"
+              className={`cursor-pointer select-none p-1 transition-colors ${
+                n <= mostrada ? "text-franja" : "text-zinc-300"
               }`}
             >
               <input
@@ -48,13 +53,13 @@ export function FormularioValoracion({ token }: { token: string }) {
                 className="sr-only"
                 aria-label={`${n} ${n === 1 ? "estrella" : "estrellas"}`}
               />
-              ★
+              <IconoEstrella className="size-11" />
             </label>
           ))}
         </div>
-        <p className="mt-2 h-5 text-center text-sm font-medium text-zinc-700 dark:text-zinc-300">{TEXTOS[mostrada]}</p>
+        <p className="mt-2 h-5 text-center text-sm font-medium text-zinc-700">{TEXTOS[mostrada]}</p>
         {estado?.errores?.puntuacion?.map((m) => (
-          <p key={m} className="text-center text-sm text-red-600 dark:text-red-400">
+          <p key={m} className="text-center text-sm text-red-600">
             {m}
           </p>
         ))}

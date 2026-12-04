@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Plumiks",
+  "extensions": {
+    "colorMeta": {
+      "carroceria": { "role": "primary", "displayName": "Carrocería Green", "canonical": "#0e5a4a", "tonalRamp": ["#04201b", "#08332c", "#0a4238", "#0e5a4a", "#217a63", "#43957d", "#abd4c6", "#eef6f3"] },
+      "carroceria-deep": { "role": "primary", "displayName": "Deep Carrocería", "canonical": "#0a4238", "tonalRamp": ["#04201b", "#08332c", "#0a4238", "#0e5a4a", "#217a63", "#43957d", "#abd4c6", "#eef6f3"] },
+      "carroceria-darkest": { "role": "primary", "displayName": "Darkest Carrocería", "canonical": "#08332c", "tonalRamp": ["#04201b", "#08332c", "#0a4238", "#0e5a4a", "#217a63", "#43957d", "#abd4c6", "#eef6f3"] },
+      "carroceria-mid": { "role": "primary", "displayName": "Carrocería Mid (focus)", "canonical": "#146853", "tonalRamp": ["#04201b", "#08332c", "#0a4238", "#146853", "#217a63", "#43957d", "#abd4c6", "#eef6f3"] },
+      "carroceria-bright": { "role": "primary", "displayName": "Bright Carrocería", "canonical": "#217a63", "tonalRamp": ["#04201b", "#08332c", "#0e5a4a", "#217a63", "#43957d", "#77b7a3", "#abd4c6", "#eef6f3"] },
+      "carroceria-mist": { "role": "primary", "displayName": "Carrocería Mist", "canonical": "#abd4c6", "tonalRamp": ["#04201b", "#0a4238", "#146853", "#43957d", "#77b7a3", "#abd4c6", "#d5eae2", "#eef6f3"] },
+      "carroceria-pale": { "role": "primary", "displayName": "Carrocería Pale", "canonical": "#d5eae2", "tonalRamp": ["#04201b", "#0a4238", "#146853", "#43957d", "#77b7a3", "#abd4c6", "#d5eae2", "#eef6f3"] },
+      "carroceria-wash": { "role": "primary", "displayName": "Carrocería Wash", "canonical": "#eef6f3", "tonalRamp": ["#04201b", "#0a4238", "#146853", "#43957d", "#77b7a3", "#abd4c6", "#d5eae2", "#eef6f3"] },
+      "franja": { "role": "secondary", "displayName": "Franja Amber", "canonical": "#f2a900", "tonalRamp": ["oklch(30% 0.06 75)", "oklch(42% 0.09 75)", "oklch(55% 0.12 75)", "oklch(67% 0.15 75)", "#d99700", "#f2a900", "oklch(90% 0.08 85)", "#fff1cc"] },
+      "franja-oscura": { "role": "secondary", "displayName": "Franja Dark", "canonical": "#d99700", "tonalRamp": ["oklch(30% 0.06 75)", "oklch(42% 0.09 75)", "oklch(55% 0.12 75)", "oklch(67% 0.15 75)", "#d99700", "#f2a900", "oklch(90% 0.08 85)", "#fff1cc"] },
+      "franja-suave": { "role": "secondary", "displayName": "Franja Soft", "canonical": "#fff1cc", "tonalRamp": ["oklch(30% 0.06 75)", "oklch(42% 0.09 75)", "oklch(55% 0.12 75)", "oklch(67% 0.15 75)", "#d99700", "#f2a900", "oklch(90% 0.08 85)", "#fff1cc"] },
+      "tinta": { "role": "neutral", "displayName": "Tinta (ink)", "canonical": "#13201c", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#525e59", "#8f9a95", "#d9ded9", "#f3f5f2"] },
+      "tinta-soft": { "role": "neutral", "displayName": "Tinta Soft", "canonical": "#1b2421", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#525e59", "#8f9a95", "#d9ded9", "#f3f5f2"] },
+      "ground": { "role": "neutral", "displayName": "Green-tinted Ground", "canonical": "#f3f5f2", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#525e59", "#8f9a95", "#d9ded9", "#f3f5f2"] },
+      "surface": { "role": "neutral", "displayName": "Surface White", "canonical": "#ffffff", "tonalRamp": ["#13201c", "#28322f", "#525e59", "#8f9a95", "#c2c9c4", "#e8ece8", "#f3f5f2", "#ffffff"] },
+      "fill-muted": { "role": "neutral", "displayName": "Muted Fill", "canonical": "#e8ece8", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#646f6a", "#c2c9c4", "#e8ece8", "#f3f5f2"] },
+      "line": { "role": "neutral", "displayName": "Tinted Line", "canonical": "#d9ded9", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#646f6a", "#c2c9c4", "#d9ded9", "#f3f5f2"] },
+      "line-strong": { "role": "neutral", "displayName": "Tinted Line Strong", "canonical": "#c2c9c4", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#646f6a", "#c2c9c4", "#d9ded9", "#f3f5f2"] },
+      "text-faint": { "role": "neutral", "displayName": "Faint Text", "canonical": "#8f9a95", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#646f6a", "#8f9a95", "#d9ded9", "#f3f5f2"] },
+      "text-meta": { "role": "neutral", "displayName": "Meta Text", "canonical": "#646f6a", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#646f6a", "#8f9a95", "#d9ded9", "#f3f5f2"] },
+      "text-secondary": { "role": "neutral", "displayName": "Secondary Text", "canonical": "#525e59", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#525e59", "#8f9a95", "#d9ded9", "#f3f5f2"] },
+      "text-label": { "role": "neutral", "displayName": "Label Text", "canonical": "#28322f", "tonalRamp": ["#13201c", "#1b2421", "#28322f", "#3e4a46", "#525e59", "#8f9a95", "#d9ded9", "#f3f5f2"] },
+      "urgente": { "role": "tertiary", "displayName": "Urgente Red", "canonical": "oklch(57.7% 0.245 27.325)", "tonalRamp": ["oklch(25.8% 0.092 26.042)", "oklch(39.6% 0.141 25.723)", "oklch(50.5% 0.213 27.518)", "oklch(57.7% 0.245 27.325)", "oklch(63.7% 0.237 25.331)", "oklch(80.8% 0.114 19.571)", "oklch(93.6% 0.032 17.717)", "oklch(97.1% 0.013 17.38)"] },
+      "alta-bg": { "role": "tertiary", "displayName": "Alta Pale Red", "canonical": "oklch(93.6% 0.032 17.717)", "tonalRamp": ["oklch(25.8% 0.092 26.042)", "oklch(39.6% 0.141 25.723)", "oklch(50.5% 0.213 27.518)", "oklch(57.7% 0.245 27.325)", "oklch(63.7% 0.237 25.331)", "oklch(80.8% 0.114 19.571)", "oklch(93.6% 0.032 17.717)", "oklch(97.1% 0.013 17.38)"] },
+      "alta-text": { "role": "tertiary", "displayName": "Alta Deep Red", "canonical": "oklch(44.4% 0.177 26.899)", "tonalRamp": ["oklch(25.8% 0.092 26.042)", "oklch(39.6% 0.141 25.723)", "oklch(44.4% 0.177 26.899)", "oklch(57.7% 0.245 27.325)", "oklch(63.7% 0.237 25.331)", "oklch(80.8% 0.114 19.571)", "oklch(93.6% 0.032 17.717)", "oklch(97.1% 0.013 17.38)"] },
+      "pendiente-bg": { "role": "tertiary", "displayName": "Pendiente Pale Orange", "canonical": "oklch(95.4% 0.038 75.164)", "tonalRamp": ["oklch(26.6% 0.079 36.259)", "oklch(40.8% 0.123 38.172)", "oklch(47% 0.157 37.304)", "oklch(64.6% 0.222 41.116)", "oklch(70.5% 0.213 47.604)", "oklch(83.7% 0.128 66.29)", "oklch(95.4% 0.038 75.164)", "oklch(98% 0.016 73.684)"] },
+      "pendiente-text": { "role": "tertiary", "displayName": "Pendiente Deep Orange", "canonical": "oklch(47% 0.157 37.304)", "tonalRamp": ["oklch(26.6% 0.079 36.259)", "oklch(40.8% 0.123 38.172)", "oklch(47% 0.157 37.304)", "oklch(64.6% 0.222 41.116)", "oklch(70.5% 0.213 47.604)", "oklch(83.7% 0.128 66.29)", "oklch(95.4% 0.038 75.164)", "oklch(98% 0.016 73.684)"] },
+      "en-curso-text": { "role": "tertiary", "displayName": "En Curso Umber", "canonical": "oklch(41.4% 0.112 45.904)", "tonalRamp": ["oklch(27.9% 0.077 45.635)", "oklch(41.4% 0.112 45.904)", "oklch(47.3% 0.137 46.201)", "oklch(55.5% 0.163 48.998)", "oklch(66.6% 0.179 58.318)", "oklch(76.9% 0.188 70.08)", "oklch(92.4% 0.12 95.746)", "oklch(98.7% 0.022 95.277)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (rotulo)", "purpose": "The bare Plumiks home wordmark only; 3rem mobile, 4.5rem from 640px." },
+      "headline": { "displayName": "Headline (rotulo)", "purpose": "Page titles from 640px and the claim number on the next-job plate." },
+      "headline-mobile": { "displayName": "Headline, mobile (rotulo)", "purpose": "Page titles and plate number below 640px." },
+      "title-plate": { "displayName": "Signwritten Name (rotulo)", "purpose": "Business name in the header (1.125rem mobile, 1.5rem from 640px) and on the client rating plate (1.25rem)." },
+      "title": { "displayName": "Section Title", "purpose": "In-page section headings such as Hoy, Próximas citas, Trabajos abiertos." },
+      "cifra": { "displayName": "Painted Number (cifra)", "purpose": "Job numbers, claim numbers, times and phone numbers; size varies with context, wdth 112 and tabular figures are constant." },
+      "body": { "displayName": "Body", "purpose": "Inputs and running text; job titles at weight 600." },
+      "body-sm": { "displayName": "Body Small", "purpose": "Subtitles, client and address lines; metadata rows drop to 0.75rem." },
+      "label": { "displayName": "Label", "purpose": "Form labels at 500; buttons at the same size in 700 (primary) or 600 (secondary)." },
+      "pill": { "displayName": "Pill", "purpose": "Uppercase state and priority pills." }
+    },
+    "shadows": [
+      { "name": "button-lift-primary", "value": "0 1px 2px rgb(19 32 28 / 0.18)", "purpose": "Amber primary buttons." },
+      { "name": "button-lift-secondary", "value": "0 1px 2px rgb(19 32 28 / 0.08)", "purpose": "White bordered secondary buttons." },
+      { "name": "input", "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)", "purpose": "Text fields and selects (Tailwind shadow-sm)." },
+      { "name": "tab-stripe", "value": "inset 0 -3px 0 #f2a900", "purpose": "Amber underline of the active navigation tab." },
+      { "name": "client-card", "value": "0 2px 8px rgb(19 32 28 / 0.06)", "purpose": "The client-facing rating card only." },
+      { "name": "focus-outline", "value": "outline: 2px solid #146853; outline-offset: 2px", "purpose": "Global :focus-visible treatment." },
+      { "name": "input-focus-ring", "value": "0 0 0 2px rgb(20 104 83 / 0.2)", "purpose": "Focused input ring alongside a carroceria-mid border." }
+    ],
+    "motion": [
+      { "name": "color-transition", "value": "color, background-color, border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Hover state changes on buttons, rows, chips and tabs (Tailwind transition-colors default)." },
+      { "name": "loading-pulse", "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite", "purpose": "Skeleton placeholders and the loading business-name block in the header." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (amber)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action per view, e.g. + Nuevo trabajo.",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Nuevo trabajo</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 6px; background: var(--color-franja, #f2a900); color: var(--color-zinc-950, #13201c); padding: 10px 16px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 700; box-shadow: 0 1px 2px rgb(19 32 28 / 0.18); cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: var(--color-franja-oscura, #d99700); } .ds-btn-primary:focus-visible { outline: 2px solid #146853; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White bordered button for search submit, cancel and secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Buscar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #c2c9c4; border-radius: 6px; background: #ffffff; color: #1b2421; padding: 10px 16px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; box-shadow: 0 1px 2px rgb(19 32 28 / 0.08); cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { border-color: #8f9a95; background: #f3f5f2; } .ds-btn-secondary:focus-visible { outline: 2px solid #146853; outline-offset: 2px; }"
+    },
+    {
+      "name": "Body-green Button",
+      "kind": "button",
+      "refersTo": "button-body",
+      "description": "Repeated per-card action, e.g. Llamar on ordinary agenda cards.",
+      "html": "<a class=\"ds-btn-body\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M6.6 3.5H9l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v2.4a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z\"/></svg>Llamar</a>",
+      "css": ".ds-btn-body { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 160px; border-radius: 6px; background: #0e5a4a; color: #ffffff; padding: 12px 12px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 700; text-decoration: none; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-body:hover { background: #0a4238; } .ds-btn-body:focus-visible { outline: 2px solid #146853; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input with green focus border and ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email <span class=\"ds-field-req\">*</span></span><input class=\"ds-input\" type=\"email\" placeholder=\"tu@email.com\"></label>",
+      "css": ".ds-field { display: block; max-width: 384px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-field-label { display: block; margin-bottom: 6px; font-size: 0.875rem; font-weight: 500; color: #28322f; } .ds-field-req { color: #e7000b; } .ds-input { display: block; width: 100%; border: 1px solid #c2c9c4; border-radius: 6px; background: #ffffff; color: #1b2421; padding: 10px 12px; font: inherit; font-size: 1rem; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); outline: none; transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: #646f6a; } .ds-input:focus { border-color: #146853; box-shadow: 0 0 0 2px rgb(20 104 83 / 0.2); }"
+    },
+    {
+      "name": "Livery Header and Navigation",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Full-width body-green header with badge, signwritten business name, tabs and the 8px amber stripe.",
+      "html": "<header class=\"ds-header\"><div class=\"ds-header-inner\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 64 64\" width=\"44\" height=\"44\" aria-hidden=\"true\"><path d=\"M32 2 58 10v20c0 16-12 26-26 32C18 56 6 46 6 30V10Z\" fill=\"#fff\"/><path d=\"M32 7.2 53 13.6V30c0 13-10 21.6-21 26.6C21 51.6 11 43 11 30V13.6Z\" fill=\"#0e5a4a\"/><path d=\"M13.2 40h37.6l-3.9 6H17.1Z\" fill=\"#f2a900\"/><path d=\"M22 15h13c5.6 0 9.2 3.5 9.2 8.5S40.6 32 35 32h-6v4.5h-7Zm7 5.6v5.8h5.4c2 0 3.1-1.1 3.1-2.9s-1.1-2.9-3.1-2.9Z\" fill=\"#fff\"/></svg><span><span class=\"ds-brand-name\">Fontanería Ruiz</span><span class=\"ds-brand-credit\">Plumiks</span></span></a><nav class=\"ds-nav\" aria-label=\"Secciones\"><a href=\"#\">Inicio</a><a href=\"#\" aria-current=\"page\">Trabajos</a><a href=\"#\">Clientes</a><a href=\"#\">Equipo</a></nav></div></header>",
+      "css": ".ds-header { background: #0e5a4a; color: #ffffff; border-bottom: 8px solid #f2a900; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px 16px; } .ds-brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; } .ds-brand svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)); } .ds-brand-name { display: block; font-size: 1.5rem; font-weight: 900; font-variation-settings: 'wdth' 118; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05; } .ds-brand-credit { display: block; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #abd4c6; } .ds-nav { display: flex; gap: 4px; overflow-x: auto; } .ds-nav a { white-space: nowrap; border-radius: 6px; padding: 10px 14px; font-size: 0.9375rem; font-weight: 600; color: #d5eae2; text-decoration: none; transition: background-color 150ms, color 150ms; } .ds-nav a:hover { background: rgb(10 66 56 / 0.6); color: #ffffff; } .ds-nav a[aria-current=page] { background: #0a4238; color: #ffffff; box-shadow: inset 0 -3px 0 #f2a900; } .ds-nav a:focus-visible { outline: 2px solid #f2a900; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Single scrolling row of list filters; selected chip is solid ink.",
+      "html": "<div class=\"ds-chips\"><a class=\"ds-chip\" aria-current=\"page\" href=\"#\">Abiertos</a><a class=\"ds-chip\" href=\"#\">Urgentes</a><a class=\"ds-chip\" href=\"#\">Sin asignar</a><a class=\"ds-chip\" href=\"#\">Todos</a></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; overflow-x: auto; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-chip { white-space: nowrap; border: 1px solid #c2c9c4; border-radius: 6px; background: #ffffff; color: #28322f; padding: 8px 14px; font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: border-color 150ms, color 150ms; } .ds-chip:hover { border-color: #146853; color: #0a4238; } .ds-chip[aria-current=page] { border-color: #13201c; background: #13201c; color: #ffffff; } .ds-chip:focus-visible { outline: 2px solid #146853; outline-offset: 2px; }"
+    },
+    {
+      "name": "State and Priority Pills",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Uppercase pills that carry job state or priority; colour only where it means something.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ds-pill-urgente\">Urgente</span><span class=\"ds-pill ds-pill-alta\">Alta</span><span class=\"ds-pill ds-pill-nuevo\">Nuevo</span><span class=\"ds-pill ds-pill-asignado\">Asignado</span><span class=\"ds-pill ds-pill-encurso\">En curso</span><span class=\"ds-pill ds-pill-pendiente\">Pendiente</span><span class=\"ds-pill ds-pill-finalizado\">Finalizado</span><span class=\"ds-pill ds-pill-facturado\">Facturado</span><span class=\"ds-pill ds-pill-cobrado\">Cobrado</span><span class=\"ds-pill ds-pill-cancelado\">Cancelado</span></div>",
+      "css": ".ds-pills { display: flex; flex-wrap: wrap; gap: 6px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-pill { display: inline-flex; align-items: center; border-radius: 4px; padding: 2px 8px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.025em; text-transform: uppercase; } .ds-pill-urgente { background: #e7000b; color: #ffffff; } .ds-pill-alta { background: #ffe2e2; color: #9f0712; } .ds-pill-nuevo { background: #d9ded9; color: #28322f; } .ds-pill-asignado { background: #ffffff; color: #13201c; box-shadow: inset 0 0 0 1px #13201c; } .ds-pill-encurso { background: #fff1cc; color: #7b3306; } .ds-pill-pendiente { background: #ffedd4; color: #9f2d00; } .ds-pill-finalizado { background: #d5eae2; color: #0a4238; } .ds-pill-facturado { background: #0e5a4a; color: #ffffff; } .ds-pill-cobrado { background: #13201c; color: #ffffff; } .ds-pill-cancelado { background: #e8ece8; color: #525e59; text-decoration: line-through; }"
+    },
+    {
+      "name": "Job List",
+      "kind": "card",
+      "refersTo": "job-row",
+      "description": "Bordered white list; each row has a painted job number column and title, pills, client and icon metadata.",
+      "html": "<ul class=\"ds-list\"><li><a class=\"ds-row\" href=\"#\"><span class=\"ds-row-num\"><span class=\"ds-row-hash\">#</span>142</span><span class=\"ds-row-body\"><span class=\"ds-row-top\"><span class=\"ds-row-title\">Fuga en bajante comunitaria</span><span class=\"ds-row-pill ds-row-pill-urgent\">Urgente</span></span><span class=\"ds-row-client\">Comunidad Pº Delicias 31 · Madrid</span><span class=\"ds-row-meta\">Mapfre <b>SIN-88213</b> · vie, 4 dic, 09:30 · Dani Ruiz</span></span></a></li><li><a class=\"ds-row\" href=\"#\"><span class=\"ds-row-num\"><span class=\"ds-row-hash\">#</span>139</span><span class=\"ds-row-body\"><span class=\"ds-row-top\"><span class=\"ds-row-title\">Humedad en techo de cocina</span><span class=\"ds-row-pill ds-row-pill-curso\">En curso</span></span><span class=\"ds-row-client\">Bar El Cruce · Madrid</span><span class=\"ds-row-meta\">Allianz <b>SIN-55120</b> · vie, 4 dic, 12:00 · Dani Ruiz</span></span></a></li></ul>",
+      "css": ".ds-list { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid #d9ded9; border-radius: 8px; background: #ffffff; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-list li + li { border-top: 1px solid #d9ded9; } .ds-row { display: grid; grid-template-columns: 4.5rem 1fr; column-gap: 12px; padding: 14px 20px; color: inherit; text-decoration: none; transition: background-color 150ms; } .ds-row:hover { background: #eef6f3; } .ds-row:focus-visible { outline: 2px solid #146853; outline-offset: -2px; } .ds-row-num { font-size: 1.125rem; line-height: 1.5rem; font-weight: 800; font-variation-settings: 'wdth' 112; color: #0e5a4a; } .ds-row-hash { font-size: 0.875rem; color: #217a63; } .ds-row-body { min-width: 0; } .ds-row-top { display: flex; justify-content: space-between; gap: 12px; } .ds-row-title { font-weight: 600; line-height: 1.5rem; color: #13201c; } .ds-row-client { display: block; margin-top: 2px; font-size: 0.875rem; color: #525e59; } .ds-row-meta { display: block; margin-top: 4px; font-size: 0.75rem; color: #646f6a; } .ds-row-meta b { font-weight: 800; font-variation-settings: 'wdth' 112; color: #3e4a46; } .ds-row-pill { align-self: flex-start; border-radius: 4px; padding: 2px 8px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.025em; text-transform: uppercase; } .ds-row-pill-urgent { background: #e7000b; color: #ffffff; } .ds-row-pill-curso { background: #fff1cc; color: #7b3306; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat white container with a tinted border; also used for empty states.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\">Próximas citas</p><p class=\"ds-card-text\">No tienes citas para hoy.</p></div>",
+      "css": ".ds-card { max-width: 360px; border: 1px solid #d9ded9; border-radius: 8px; background: #ffffff; padding: 20px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-card-title { margin: 0 0 4px; font-size: 1.0625rem; font-weight: 800; color: #13201c; } .ds-card-text { margin: 0; font-size: 0.875rem; color: #525e59; }"
+    },
+    {
+      "name": "Next-Job Plate",
+      "kind": "custom",
+      "refersTo": "next-job-plate",
+      "description": "Signature move: today's next job signwritten like the van door, claim number in rotulo and phone in amber cifra.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-plate-num\">SIN-88213</div><div class=\"ds-plate-title\"><span class=\"ds-plate-job\">#142</span> Fuga en bajante comunitaria</div><div class=\"ds-plate-where\"><span class=\"ds-plate-time\">09:30 ·</span> Comunidad Pº Delicias 31 · Pº de las Delicias 31, 4ºB, 28045 Madrid</div><div class=\"ds-plate-phone\">612 448 903</div><div class=\"ds-plate-actions\"><a class=\"ds-plate-call\" href=\"#\">Llamar</a><a class=\"ds-plate-route\" href=\"#\">Cómo llegar</a></div></div>",
+      "css": ".ds-plate { max-width: 640px; border-radius: 8px 8px 0 0; border-bottom: 8px solid #f2a900; background: #0e5a4a; color: #ffffff; padding: 20px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-plate-num { font-size: 2.25rem; font-weight: 900; font-variation-settings: 'wdth' 118; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05; white-space: nowrap; } .ds-plate-title { margin-top: 4px; font-size: 1.125rem; font-weight: 700; } .ds-plate-job { font-weight: 800; font-variation-settings: 'wdth' 112; color: #abd4c6; } .ds-plate-where { margin-top: 4px; font-size: 0.875rem; color: #d5eae2; } .ds-plate-time { font-size: 1rem; font-weight: 800; font-variation-settings: 'wdth' 112; color: #ffffff; } .ds-plate-phone { padding-top: 4px; font-size: 1.875rem; font-weight: 800; font-variation-settings: 'wdth' 112; color: #f2a900; } .ds-plate-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; } .ds-plate-actions a { display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; padding: 12px; font-size: 0.875rem; font-weight: 700; text-decoration: none; transition: background-color 150ms; } .ds-plate-call { background: #f2a900; color: #13201c; } .ds-plate-call:hover { background: #d99700; } .ds-plate-route { background: #ffffff; color: #0a4238; } .ds-plate-route:hover { background: #eef6f3; } .ds-plate-actions a:focus-visible { outline: 2px solid #f2a900; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Van Door",
+    "overview": "Plumiks wears the trade's own livery. The app shell is the side of the business's van: a committed body green field with the business name signwritten across it in wide, heavy capitals, and an amber stripe running beneath. Everything below the stripe is the working ground, a pale green-tinted grey where flat white lists and cards carry the jobs. The numbers that matter on site (job number, claim number, phone) are painted the way a phone number is painted on a van: wide, heavy, tabular, readable from across the street.\n\nThe system is built for daylight. Owners use it at an office desk and field workers on a phone in sunlight or in a basement, so it is light-only by design, high in contrast, and dense without being cramped. Colour is spent deliberately: green is the brand body, amber is the one action and the stripe, and every other hue appears only where a job state or priority means something. It refuses the category default of a grey SaaS sidebar with one blue accent, and it must never read as a template or a toy.\n\nOn client-facing surfaces (the rating page, PDFs) the livery belongs to the trade business, not to Plumiks: the business name takes the signwritten plate and Plumiks shrinks to a discreet \"Hecho con Plumiks\" credit with a 16px badge.",
+    "keyCharacteristics": [
+      "Full-width body-green header, 8px amber stripe beneath, business name signwritten in extended 900 caps.",
+      "One typeface, Archivo variable, used at two widths: extended (wdth 118/112) for signwriting and key numbers, normal for UI text.",
+      "Amber is the primary action fill and the stripe; it is never decoration.",
+      "Flat white surfaces on a green-tinted ground, separated by tinted hairlines rather than shadows.",
+      "Square-ish corners (4px pills, 6px controls, 8px containers).",
+      "State colours only where they carry meaning; neutrals everywhere else.",
+      "Light theme only; the `dark:` variant is wired to a class that is never applied."
+    ],
+    "rules": [
+      { "name": "The Livery Rule", "body": "Body green owns the header and the next-job plate; amber owns the stripe and the single primary action per view. Neither colour is used as a decorative tint on content.", "section": "colors" },
+      { "name": "The Meaning-Only Rule", "body": "Red, orange and amber pills appear only for priority or job state. A neutral element never borrows a state colour to look lively.", "section": "colors" },
+      { "name": "The Tinted Neutral Rule", "body": "Use the overridden `zinc-*` scale for every neutral; never introduce a pure grey or a stock Tailwind neutral.", "section": "colors" },
+      { "name": "The Signwriting Rule", "body": "Extended 900 caps (`rotulo`) are reserved for what would be painted on the van: the business name, page titles, and the one key number on the next-job plate. Never for body copy, buttons or labels.", "section": "typography" },
+      { "name": "The Painted Number Rule", "body": "Any identifier a person reads aloud or dials (job #, claim number, phone, time) is set in `cifra`: wide, heavy, tabular.", "section": "typography" },
+      { "name": "The Flat Panel Rule", "body": "Lists and cards inside the app carry a border, never a shadow. A shadow on a container is reserved for the single client-facing card.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep the header full-width carroceria with the 8px franja stripe beneath it on every signed-in surface.",
+      "**Do** set page titles, the business name and the one hero number of the next-job plate in `rotulo` (Archivo 900, wdth 118, uppercase).",
+      "**Do** set every job number, claim number, time and phone in `cifra` (Archivo 800, wdth 112, tabular).",
+      "**Do** use amber for exactly one primary action per view and for the stripe; use body-green buttons for repeated per-card actions.",
+      "**Do** separate content with 1px tinted borders (line) on white, on the ground background.",
+      "**Do** keep radii at 4px (pills), 6px (controls) and 8px (containers).",
+      "**Do** use the 24px / 2px / round-cap icon set in `currentColor`, inline with text.",
+      "**Do** let the trade business's name lead on client-facing pages, with Plumiks as a small \"Hecho con Plumiks\" credit."
+    ],
+    "donts": [
+      "**Don't** build a grey SaaS sidebar with a single blue accent; navigation lives in the green header.",
+      "**Don't** add a dark theme or dark sections inside the app; the use scene is daylight.",
+      "**Don't** use state colours (red, orange, amber pills) on anything that is not a job state or priority.",
+      "**Don't** put shadows on lists or cards inside the app.",
+      "**Don't** use stock Tailwind grays or pure greys; the zinc scale is green-tinted on purpose.",
+      "**Don't** let Plumiks branding outrank the business's own name on client-facing pages or PDFs.",
+      "**Don't** render the badge from a font or a raster; use the shared paths."
+    ]
+  }
+}

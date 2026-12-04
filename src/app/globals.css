@@ -1,26 +1,93 @@
 @import "tailwindcss";
 
+/*
+ * Plumiks · «Rótulo de furgoneta».
+ * El tema es claro a propósito: se usa a pleno sol en la obra y en la oficina.
+ * La variante `dark:` solo se activa con una clase .dark que no ponemos nunca.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  /* Color de carrocería: el campo de la cabecera, enlaces y selección. */
+  --color-marca-50: #eef6f3;
+  --color-marca-100: #d5eae2;
+  --color-marca-200: #abd4c6;
+  --color-marca-300: #77b7a3;
+  --color-marca-400: #43957d;
+  --color-marca-500: #217a63;
+  --color-marca-600: #146853;
+  --color-marca-700: #0e5a4a;
+  --color-marca-800: #0a4238;
+  --color-marca-900: #08332c;
+  --color-marca-950: #04201b;
+
+  /* Franja ámbar: la raya bajo la cabecera y la acción principal. */
+  --color-franja: #f2a900;
+  --color-franja-oscura: #d99700;
+  --color-franja-suave: #fff1cc;
+
+  /* Neutros teñidos de verde (sustituyen al zinc de Tailwind en toda la app). */
+  --color-zinc-50: #f3f5f2;
+  --color-zinc-100: #e8ece8;
+  --color-zinc-200: #d9ded9;
+  --color-zinc-300: #c2c9c4;
+  --color-zinc-400: #8f9a95;
+  --color-zinc-500: #646f6a;
+  --color-zinc-600: #525e59;
+  --color-zinc-700: #3e4a46;
+  --color-zinc-800: #28322f;
+  --color-zinc-900: #1b2421;
+  --color-zinc-950: #13201c;
+
+  --radius-md: 0.375rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+}
+
+/* Letra rotulada: ancha, gruesa y en mayúsculas, como en la puerta de la furgoneta. */
+@utility rotulo {
+  font-weight: 900;
+  font-variation-settings: "wdth" 118;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+/* Números que importan (nº de trabajo, siniestro, teléfono): anchos y tabulares. */
+@utility cifra {
+  font-weight: 800;
+  font-variation-settings: "wdth" 112;
+  font-variant-numeric: tabular-nums;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
+  accent-color: var(--color-marca-700);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-zinc-50);
+  color: var(--color-zinc-950);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--color-franja);
+  color: var(--color-zinc-950);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-marca-600);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+html {
+  scrollbar-color: var(--color-zinc-400) var(--color-zinc-100);
 }

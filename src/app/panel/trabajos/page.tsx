@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
 import { esFiltro, FILTROS_TRABAJOS, listarTrabajos, type FiltroTrabajos } from "@/lib/consultas";
+import { Filtros } from "@/components/filtros";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, claseBotonSecundario, claseInput, EnlaceBoton, Encabezado } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Trabajos · CRM para oficios" };
+export const metadata: Metadata = { title: "Trabajos" };
 
 type Busqueda = Promise<Record<string, string | string[] | undefined>>;
 
@@ -35,27 +35,16 @@ async function Listado({ searchParams }: { searchParams: Busqueda }) {
   return (
     <div className="space-y-4">
       <Encabezado titulo={propietario ? "Trabajos y siniestros" : "Mis trabajos"}>
-        {propietario && <EnlaceBoton href="/panel/trabajos/nuevo">+ Nuevo</EnlaceBoton>}
+        {propietario && <EnlaceBoton nuevo href="/panel/trabajos/nuevo">Nuevo</EnlaceBoton>}
       </Encabezado>
-      <div className="flex gap-1 overflow-x-auto rounded-lg bg-zinc-200/60 p-1 dark:bg-zinc-900">
-        {(Object.keys(FILTROS_TRABAJOS) as FiltroTrabajos[]).map((clave) => {
-          const params = new URLSearchParams({ filtro: clave, ...(busqueda ? { q: busqueda } : {}) });
-          return (
-            <Link
-              key={clave}
-              href={`/panel/trabajos?${params}`}
-              aria-current={clave === filtro ? "page" : undefined}
-              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                clave === filtro
-                  ? "bg-white text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
-                  : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400"
-              }`}
-            >
-              {FILTROS_TRABAJOS[clave].texto}
-            </Link>
-          );
-        })}
-      </div>
+      <Filtros
+        activo={filtro}
+        opciones={(Object.keys(FILTROS_TRABAJOS) as FiltroTrabajos[]).map((clave) => ({
+          clave,
+          texto: FILTROS_TRABAJOS[clave].texto,
+          href: `/panel/trabajos?${new URLSearchParams({ filtro: clave, ...(busqueda ? { q: busqueda } : {}) })}`,
+        }))}
+      />
 
       <form action="/panel/trabajos" className="flex gap-2" role="search">
         <input type="hidden" name="filtro" value={filtro} />

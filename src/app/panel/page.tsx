@@ -8,7 +8,7 @@ import { verCita } from "@/lib/fechas";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, EnlaceBoton, Tarjeta } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Inicio · CRM para oficios" };
+export const metadata: Metadata = { title: "Inicio" };
 
 export default function PaginaPanel() {
   return (
@@ -31,10 +31,10 @@ async function Inicio() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h1 className="rotulo text-[1.75rem] text-zinc-950 [text-wrap:balance] sm:text-4xl">
             Hola, {usuario.nombre.split(" ")[0]}
           </h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-600">
             {misTrabajos.length === 0
               ? "No tienes trabajos abiertos asignados."
               : `Tienes ${misTrabajos.length} ${misTrabajos.length === 1 ? "trabajo abierto" : "trabajos abiertos"}.`}
@@ -62,24 +62,24 @@ async function Inicio() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h1 className="rotulo text-[1.75rem] text-zinc-950 [text-wrap:balance] sm:text-4xl">
             Hola, {usuario.nombre.split(" ")[0]}
           </h1>
           {resumen.urgentes > 0 && (
-            <p className="mt-1 text-sm font-medium text-red-700 dark:text-red-400">
+            <p className="mt-1 text-sm font-medium text-red-700">
               Tienes {resumen.urgentes} {resumen.urgentes === 1 ? "trabajo urgente" : "trabajos urgentes"} abiertos.
             </p>
           )}
         </div>
-        <EnlaceBoton href="/panel/trabajos/nuevo">+ Nuevo trabajo</EnlaceBoton>
+        <EnlaceBoton nuevo href="/panel/trabajos/nuevo">Nuevo trabajo</EnlaceBoton>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {cifras.map((c) => (
           <Link key={c.texto} href={c.href}>
-            <Tarjeta className="transition hover:border-zinc-300 dark:hover:border-zinc-700">
-              <p className="text-3xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">{c.valor}</p>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">{c.texto}</p>
+            <Tarjeta className="transition hover:border-zinc-300">
+              <p className="text-3xl font-semibold tabular-nums text-zinc-950">{c.valor}</p>
+              <p className="text-sm text-zinc-600">{c.texto}</p>
             </Tarjeta>
           </Link>
         ))}
@@ -87,19 +87,19 @@ async function Inicio() {
 
       {citas.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Próximas citas</h2>
-          <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950">
+          <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Próximas citas</h2>
+          <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
             {citas.map((c) => (
               <li key={c.id}>
                 <Link
                   href={`/panel/trabajos/${c.id}`}
-                  className="flex items-center gap-4 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                  className="flex items-center gap-4 px-4 py-3 hover:bg-zinc-50"
                 >
-                  <span className="w-28 shrink-0 text-sm font-medium text-blue-700 dark:text-blue-400">
+                  <span className="w-28 shrink-0 text-sm font-medium text-marca-700">
                     {c.fechaCita && verCita(c.fechaCita)}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-zinc-950 dark:text-zinc-50">
+                    <span className="block truncate text-sm font-medium text-zinc-950">
                       #{c.numero} {c.titulo}
                     </span>
                     <span className="block truncate text-xs text-zinc-500">
@@ -117,14 +117,14 @@ async function Inicio() {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Trabajos abiertos</h2>
-          <Link href="/panel/trabajos" className="text-sm font-medium text-blue-700 hover:underline dark:text-blue-400">
+          <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Trabajos abiertos</h2>
+          <Link href="/panel/trabajos" className="text-sm font-medium text-marca-700 hover:underline">
             Ver todos
           </Link>
         </div>
         <ListaTrabajos
           trabajos={recientes}
-          vacio="No hay trabajos abiertos. Registra el primero con «+ Nuevo trabajo»."
+          vacio="No hay trabajos abiertos. Registra el primero con «Nuevo trabajo»."
         />
       </section>
     </div>

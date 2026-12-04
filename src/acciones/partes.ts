@@ -12,10 +12,10 @@ import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
 import { ESTADOS_ABIERTOS, type Estado } from "@/lib/etiquetas";
 import { desdeInputFecha } from "@/lib/fechas";
 import { conValores, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { leerFirma } from "@/lib/firma";
 import { parteAccesible, trabajoAccesible } from "@/lib/pertenencia";
 
 const MAX_FOTO = 4 * 1024 * 1024; // 4 MB (en el móvil se reducen a ~300 KB antes de subir)
-const MAX_FIRMA = 300 * 1024;
 const MAX_FOTOS_POR_TRABAJO = 100;
 const TIPOS_FOTO = ["foto_antes", "foto_despues", "foto"] as const;
 const ERROR_ALMACEN = "No se pudo guardar el archivo. Inténtalo de nuevo en unos minutos; si sigue fallando, avisa al administrador.";
@@ -168,14 +168,6 @@ async function guardar(formData: FormData): Promise<EstadoFormulario> {
   return { ok: true, mensaje: finalizar ? "Parte firmado y trabajo finalizado." : "Parte firmado." };
 }
 
-/** La firma llega como imagen PNG en formato data URL desde el panel de firma. */
-function leerFirma(dataUrl: string): Uint8Array | null {
-  const coincide = dataUrl.match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
-  if (!coincide) return null;
-  const datos = new Uint8Array(Buffer.from(coincide[1], "base64"));
-  if (datos.length === 0 || datos.length > MAX_FIRMA || tipoImagen(datos)?.tipo !== "image/png") return null;
-  return datos;
-}
 
 // ---------------------------------------------------------------------------
 // Borrar un parte sin firmar (las fotos se conservan en el trabajo)
