@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { db } from "@/db";
-import { adjuntos, aseguradoras, clientes, eventosTrabajo, partesTrabajo, trabajos, usuarios } from "@/db/schema";
+import { adjuntos, aseguradoras, clientes, eventosTrabajo, partesTrabajo, trabajos, usuarios, valoraciones } from "@/db/schema";
 import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
 import { ESTADOS, ESTADOS_ABIERTOS, ESTADOS_TECNICO, nombreEstado } from "@/lib/etiquetas";
-import { aInputFecha, verCita, verDuracion, verFechaHora } from "@/lib/fechas";
+import { aInputFecha, verCita, verDuracion, verFecha, verFechaHora } from "@/lib/fechas";
+import { ESTADOS_VALORABLES } from "@/lib/valoraciones";
+import { Estrellas } from "@/components/estrellas";
 import { GaleriaFotos, SubirFotos } from "@/components/fotos";
 import { EtiquetaEstado, EtiquetaPrioridad } from "@/components/estado";
 import { Cargando, claseBotonSecundario, Encabezado, Tarjeta } from "@/components/ui";
-import { EmpezarParte, PanelAsignacion, PanelEstado } from "./paneles";
+import { EmpezarParte, PanelAsignacion, PanelEstado, PedirValoracion } from "./paneles";
 
 export const metadata: Metadata = { title: "Trabajo · CRM para oficios" };
 
@@ -57,7 +59,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const propietario = esPropietario(usuario);
   if (!propietario && t.tecnicoId !== usuario.id) notFound();
 
-  const [historial, tecnicos, partes, fotos] = await Promise.all([
+  const [historial, tecnicos, partes, fotos, [valoracion]] = await Promise.all([
     db
       .select({
         id: eventosTrabajo.id,
@@ -98,6 +100,17 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       .leftJoin(partesTrabajo, eq(partesTrabajo.id, adjuntos.parteId))
       .where(eq(adjuntos.trabajoId, t.id))
       .orderBy(asc(adjuntos.creadoEn)),
+    db
+      .select({
+        puntuacion: valoraciones.puntuacion,
+        comentario: valoraciones.comentario,
+        respondidaEn: valoraciones.respondidaEn,
+        creadoEn: valoraciones.creadoEn,
+        expiraEn: valoraciones.expiraEn,
+        caducada: sql<boolean>`${valoraciones.expiraEn} <= now()`,
+      })
+      .from(valoraciones)
+      .where(eq(valoraciones.trabajoId, t.id)),
   ]);
   const abierto = ESTADOS_ABIERTOS.includes(t.estado);
 
@@ -282,6 +295,31 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               fechaCita={aInputFecha(t.fechaCita)}
               tecnicos={tecnicos}
             />
+          )}
+          {(valoracion?.respondidaEn || (propietario && ESTADOS_VALORABLES.includes(t.estado))) && (
+            <Tarjeta className="space-y-3">
+              <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Valoración del cliente</h2>
+              {valoracion?.respondidaEn && valoracion.puntuacion ? (
+                <div className="space-y-1">
+                  <Estrellas puntuacion={valoracion.puntuacion} />
+                  {valoracion.comentario && (
+                    <p className="whitespace-pre-line text-sm text-zinc-700 dark:text-zinc-300">«{valoracion.comentario}»</p>
+                  )}
+                  <p className="text-xs text-zinc-500">{verFechaHora(valoracion.respondidaEn)}</p>
+                </div>
+              ) : (
+                <PedirValoracion
+                  trabajoId={t.id}
+                  pendiente={
+                    valoracion
+                      ? valoracion.caducada
+                        ? "El último enlace ha caducado sin respuesta."
+                        : `Enlace enviado, pendiente de respuesta (caduca el ${verFecha(valoracion.expiraEn)}).`
+                      : null
+                  }
+                />
+              )}
+            </Tarjeta>
           )}
           {(fila.tecnicoNombre || t.fechaCita) && (
             <p className="px-1 text-sm text-zinc-600 dark:text-zinc-400">

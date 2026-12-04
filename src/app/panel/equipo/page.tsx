@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { trabajos, usuarios } from "@/db/schema";
+import { trabajos, usuarios, valoraciones } from "@/db/schema";
 import { exigirPropietario } from "@/lib/dal";
 import { ESTADOS_ABIERTOS } from "@/lib/etiquetas";
 import { verFechaHora } from "@/lib/fechas";
 import { Cargando, EnlaceBoton, Encabezado, Insignia, Tarjeta } from "@/components/ui";
 import { AccionesEmpleado } from "./acciones-empleado";
+import { Estrellas } from "@/components/estrellas";
 
 export const metadata: Metadata = { title: "Equipo · CRM para oficios" };
 
@@ -44,6 +45,21 @@ async function Equipo() {
 
   const empleados = miembros.filter((m) => m.rol === "empleado");
 
+  // Valoración media de cada técnico (consulta aparte para no mezclar recuentos).
+  const medias = new Map(
+    (
+      await db
+        .select({
+          tecnicoId: valoraciones.tecnicoId,
+          media: sql<number>`avg(${valoraciones.puntuacion})`.mapWith(Number),
+          total: count(valoraciones.puntuacion),
+        })
+        .from(valoraciones)
+        .where(and(eq(valoraciones.empresaId, responsable.empresaId), isNotNull(valoraciones.respondidaEn)))
+        .groupBy(valoraciones.tecnicoId)
+    ).map((v) => [v.tecnicoId, v]),
+  );
+
   return (
     <div className="space-y-6">
       <Encabezado
@@ -77,6 +93,7 @@ async function Equipo() {
                   {m.abiertos} {m.abiertos === 1 ? "trabajo abierto" : "trabajos abiertos"} ·{" "}
                   {m.ultimoAcceso ? `último acceso ${verFechaHora(m.ultimoAcceso)}` : "aún no ha entrado"}
                 </p>
+                {medias.get(m.id) && <Estrellas puntuacion={Math.round(medias.get(m.id)!.media * 10) / 10} total={medias.get(m.id)!.total} />}
               </div>
               {m.rol === "empleado" && <AccionesEmpleado usuarioId={m.id} activo={m.activo} nombre={m.nombre} />}
             </Tarjeta>

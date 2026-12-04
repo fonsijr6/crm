@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { empezarParte } from "@/acciones/partes";
+import { pedirValoracion } from "@/acciones/valoraciones";
 import { asignarTrabajo, cambiarEstado } from "@/acciones/trabajos";
 import { ESTADOS, nombreEstado, type Estado } from "@/lib/etiquetas";
 import { BotonEnviar } from "@/components/boton-enviar";
-import { AreaTexto, Aviso, Campo, Selector, Tarjeta } from "@/components/ui";
+import { AreaTexto, Aviso, Campo, claseBotonSecundario, Selector, Tarjeta } from "@/components/ui";
 
 /** Mensaje de la acción: verde si fue bien, rojo si hubo error. */
 function Resultado({ estado }: { estado: Awaited<ReturnType<typeof cambiarEstado>> }) {
@@ -104,6 +105,54 @@ export function EmpezarParte({ trabajoId }: { trabajoId: string }) {
       <Resultado estado={estado} />
       <BotonEnviar className="w-full py-3 text-base" textoPendiente="Creando parte…">
         🛠️ Empezar parte de trabajo
+      </BotonEnviar>
+    </form>
+  );
+}
+/**
+ * Pedir la valoración al cliente: genera un enlace de un solo uso y lo prepara para
+ * WhatsApp. `pendiente` = ya se envió un enlace que aún no se ha respondido.
+ */
+export function PedirValoracion({ trabajoId, pendiente }: { trabajoId: string; pendiente: string | null }) {
+  const [estado, accion] = useActionState(pedirValoracion, undefined);
+  const [copiado, setCopiado] = useState(false);
+
+  if (estado?.enlace) {
+    return (
+      <div className="space-y-3">
+        <a
+          href={estado.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-base font-semibold text-white hover:bg-green-700"
+        >
+          Enviar por WhatsApp
+        </a>
+        <button
+          type="button"
+          onClick={async () => {
+            await navigator.clipboard.writeText(estado.enlace!);
+            setCopiado(true);
+          }}
+          className={`${claseBotonSecundario} w-full`}
+        >
+          {copiado ? "✓ Enlace copiado" : "Copiar enlace"}
+        </button>
+        <p className="break-all text-xs text-zinc-500">{estado.enlace}</p>
+        <p className="text-xs text-zinc-500">
+          El enlace sirve una sola vez y caduca en 30 días. Si generas otro, este dejará de funcionar.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={accion} className="space-y-2">
+      <input type="hidden" name="trabajoId" value={trabajoId} />
+      {estado?.mensaje && <Aviso>{estado.mensaje}</Aviso>}
+      {pendiente && <p className="text-sm text-zinc-600 dark:text-zinc-400">{pendiente}</p>}
+      <BotonEnviar secundario={!!pendiente} className="w-full" textoPendiente="Generando enlace…">
+        {pendiente ? "Generar un enlace nuevo" : "⭐ Pedir valoración al cliente"}
       </BotonEnviar>
     </form>
   );
