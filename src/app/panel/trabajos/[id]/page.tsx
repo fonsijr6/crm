@@ -18,6 +18,8 @@ import { Cargando, claseBotonSecundario, Encabezado, Tarjeta } from "@/component
 import { EmpezarParte, PanelAsignacion, PanelEstado, PedirValoracion } from "./paneles";
 import { IconoCita, IconoHecho, IconoMas, IconoTecnico } from "@/components/iconos";
 import { EtiquetaPresupuesto } from "@/components/presupuesto";
+import { AvisarCliente } from "@/components/avisos";
+import { avisosDisponibles, nombreAviso, telefonoWhatsApp } from "@/lib/avisos";
 import { listarPresupuestos } from "@/lib/consultas-presupuestos";
 import { verEuros, verNumeroPresupuesto } from "@/lib/importes";
 
@@ -70,6 +72,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         estadoAnterior: eventosTrabajo.estadoAnterior,
         estadoNuevo: eventosTrabajo.estadoNuevo,
         nota: eventosTrabajo.nota,
+        aviso: eventosTrabajo.aviso,
         creadoEn: eventosTrabajo.creadoEn,
         autor: usuarios.nombre,
       })
@@ -121,6 +124,29 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const direccionCompleta = [t.direccion, [t.codigoPostal, t.localidad].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
+  const ultimoAviso = historial.find((ev) => ev.aviso);
+  const avisos = (
+    <AvisarCliente
+      trabajoId={t.id}
+      clienteId={cliente.id}
+      telefono={telefonoWhatsApp(cliente.telefono)}
+      disponibles={avisosDisponibles(t.estado, t.fechaCita?.toISOString() ?? null)}
+      datos={{
+        cliente: cliente.nombre,
+        empresa: usuario.empresaNombre ?? "",
+        remitente: usuario.nombre,
+        titulo: t.titulo,
+        fechaCita: t.fechaCita?.toISOString() ?? null,
+        direccion: direccionCompleta || null,
+        tecnico: fila.tecnicoNombre,
+      }}
+      ultimo={
+        ultimoAviso?.aviso
+          ? `${nombreAviso[ultimoAviso.aviso]} · ${verFechaHora(ultimoAviso.creadoEn)}${ultimoAviso.autor ? ` · ${ultimoAviso.autor}` : ""}`
+          : null
+      }
+    />
+  );
 
   return (
     <div className="space-y-6">
@@ -211,6 +237,9 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             </Tarjeta>
           )}
 
+          {/* En el móvil, el aviso al cliente va arriba: es lo que más se usa en la calle. */}
+          <div className="lg:hidden">{avisos}</div>
+
           <Tarjeta className="space-y-3">
             <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Partes de trabajo</h2>
             {partes.length === 0 ? (
@@ -272,7 +301,9 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             <ol className="space-y-4 border-l-2 border-zinc-200 pl-4">
               {historial.map((ev) => (
                 <li key={ev.id} className="relative">
-                  <span className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-zinc-300" />
+                  <span
+                    className={`absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full ${ev.aviso ? "bg-green-700" : "bg-zinc-300"}`}
+                  />
                   <p className="text-sm text-zinc-950">
                     {ev.estadoNuevo && (
                       <span className="font-medium">
@@ -300,6 +331,9 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             estadoActual={t.estado}
             permitidos={propietario ? [...ESTADOS] : ESTADOS_TECNICO}
           />
+          <div className="hidden lg:block">
+            {avisos}
+          </div>
           {propietario && (
             <PanelAsignacion
               trabajoId={t.id}

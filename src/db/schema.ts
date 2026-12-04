@@ -58,6 +58,9 @@ export const prioridadTrabajo = pgEnum("prioridad_trabajo", ["baja", "normal", "
 
 export const tipoAdjunto = pgEnum("tipo_adjunto", ["foto_antes", "foto_despues", "foto", "documento"]);
 
+/** Avisos al cliente por WhatsApp que se anotan en el historial del trabajo. */
+export const tipoAviso = pgEnum("tipo_aviso", ["cita", "recordatorio", "camino", "terminado", "libre"]);
+
 // ---------------------------------------------------------------------------
 // Empresas (cada pyme o autónomo que tú das de alta)
 // ---------------------------------------------------------------------------
@@ -253,6 +256,8 @@ export const eventosTrabajo = pgTable(
     estadoAnterior: estadoTrabajo("estado_anterior"),
     estadoNuevo: estadoTrabajo("estado_nuevo"),
     nota: text("nota"),
+    /** Si el evento es un aviso al cliente por WhatsApp, de qué tipo. */
+    aviso: tipoAviso("aviso"),
     creadoEn: fechas.creadoEn,
   },
   (t) => [index("eventos_trabajo_idx").on(t.trabajoId, t.creadoEn)],

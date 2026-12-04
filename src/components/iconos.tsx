@@ -111,3 +111,11 @@ export const IconoMas = (p: PropsIcono) => (
     <path d="M12 5v14M5 12h14" />
   </Icono>
 );
+
+/** Bocadillo de mensaje (avisos al cliente por WhatsApp). */
+export const IconoMensaje = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" />
+    <path d="M8.5 9h7M8.5 12h4.5" />
+  </Icono>
+);

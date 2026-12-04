@@ -6,7 +6,7 @@ import "server-only";
 import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
-import { aseguradoras, clientes, trabajos, usuarios } from "@/db/schema";
+import { aseguradoras, clientes, eventosTrabajo, trabajos, usuarios } from "@/db/schema";
 import { ESTADOS_ABIERTOS, type Estado } from "./etiquetas";
 import { patronBusqueda } from "./formularios";
 
@@ -169,3 +169,42 @@ export async function proximasCitas(empresaId: string, limite = 5) {
     .orderBy(asc(trabajos.fechaCita))
     .limit(limite);
 }
+
+/**
+ * Citas de mañana (hora de Madrid) de trabajos abiertos, para enviar el recordatorio.
+ * `recordado` indica si ya se mandó un recordatorio en los últimos dos días.
+ */
+export async function citasDeManana(empresaId: string, tecnicoId?: string) {
+  return db
+    .select({
+      id: trabajos.id,
+      numero: trabajos.numero,
+      titulo: trabajos.titulo,
+      fechaCita: trabajos.fechaCita,
+      direccion: trabajos.direccion,
+      codigoPostal: trabajos.codigoPostal,
+      localidad: trabajos.localidad,
+      clienteNombre: clientes.nombre,
+      clienteTelefono: clientes.telefono,
+      tecnicoNombre: tecnico.nombre,
+      recordado: sql<boolean>`exists (
+        select 1 from ${eventosTrabajo}
+        where ${eventosTrabajo.trabajoId} = ${trabajos.id}
+          and ${eventosTrabajo.aviso} = 'recordatorio'
+          and ${eventosTrabajo.creadoEn} > now() - interval '2 days'
+      )`,
+    })
+    .from(trabajos)
+    .innerJoin(clientes, eq(clientes.id, trabajos.clienteId))
+    .leftJoin(tecnico, eq(tecnico.id, trabajos.tecnicoId))
+    .where(
+      and(
+        eq(trabajos.empresaId, empresaId),
+        tecnicoId ? eq(trabajos.tecnicoId, tecnicoId) : undefined,
+        inArray(trabajos.estado, ESTADOS_ABIERTOS),
+        sql`(${trabajos.fechaCita} at time zone 'Europe/Madrid')::date = (now() at time zone 'Europe/Madrid')::date + 1`,
+      ),
+    )
+    .orderBy(asc(trabajos.fechaCita));
+}
+export type CitaManana = Awaited<ReturnType<typeof citasDeManana>>[number];

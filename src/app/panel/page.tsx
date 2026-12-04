@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
 import { AgendaTecnico } from "@/components/agenda";
-import { listarTrabajos, proximasCitas, resumenPanel } from "@/lib/consultas";
+import { citasDeManana, listarTrabajos, proximasCitas, resumenPanel } from "@/lib/consultas";
+import { RecordatoriosManana } from "@/components/recordatorios";
 import { verCita } from "@/lib/fechas";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, EnlaceBoton, Tarjeta } from "@/components/ui";
@@ -23,11 +24,10 @@ async function Inicio() {
 
   // Un técnico ve su agenda: lo de hoy, lo atrasado, lo próximo y lo que no tiene cita.
   if (!esPropietario(usuario)) {
-    const misTrabajos = await listarTrabajos(usuario.empresaId, {
-      filtro: "abiertos",
-      tecnicoId: usuario.id,
-      limite: 200,
-    });
+    const [misTrabajos, manana] = await Promise.all([
+      listarTrabajos(usuario.empresaId, { filtro: "abiertos", tecnicoId: usuario.id, limite: 200 }),
+      citasDeManana(usuario.empresaId, usuario.id),
+    ]);
     return (
       <div className="space-y-6">
         <div>
@@ -40,15 +40,17 @@ async function Inicio() {
               : `Tienes ${misTrabajos.length} ${misTrabajos.length === 1 ? "trabajo abierto" : "trabajos abiertos"}.`}
           </p>
         </div>
-        <AgendaTecnico trabajos={misTrabajos} />
+        <AgendaTecnico trabajos={misTrabajos} empresa={usuario.empresaNombre ?? ""} remitente={usuario.nombre} />
+        <RecordatoriosManana citas={manana} empresa={usuario.empresaNombre ?? ""} remitente={usuario.nombre} />
       </div>
     );
   }
 
-  const [resumen, citas, recientes] = await Promise.all([
+  const [resumen, citas, recientes, manana] = await Promise.all([
     resumenPanel(usuario.empresaId),
     proximasCitas(usuario.empresaId),
     listarTrabajos(usuario.empresaId, { filtro: "abiertos", limite: 5 }),
+    citasDeManana(usuario.empresaId),
   ]);
 
   const cifras = [
@@ -84,6 +86,8 @@ async function Inicio() {
           </Link>
         ))}
       </div>
+
+      <RecordatoriosManana citas={manana} empresa={usuario.empresaNombre ?? ""} remitente={usuario.nombre} />
 
       {citas.length > 0 && (
         <section className="space-y-3">

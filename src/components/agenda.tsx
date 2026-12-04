@@ -4,6 +4,8 @@ import { verCita } from "@/lib/fechas";
 import { EtiquetaEstado, EtiquetaPrioridad } from "./estado";
 import { Tarjeta } from "./ui";
 import { IconoRuta, IconoTelefono } from "./iconos";
+import { AvisoRapido } from "./avisos";
+import { telefonoWhatsApp } from "@/lib/avisos";
 
 const formatoHora = new Intl.DateTimeFormat("es-ES", {
   hour: "2-digit",
@@ -16,7 +18,18 @@ const formatoHora = new Intl.DateTimeFormat("es-ES", {
  * La `destacada` (la siguiente de hoy) va «rotulada» como la puerta de la furgoneta:
  * nº de siniestro, dirección y teléfono en grande para leerlos de un vistazo.
  */
-function CitaTecnico({ t, soloHora, destacada = false }: { t: FilaTrabajo; soloHora: boolean; destacada?: boolean }) {
+function CitaTecnico({
+  t,
+  soloHora,
+  destacada = false,
+  remite,
+}: {
+  t: FilaTrabajo;
+  soloHora: boolean;
+  destacada?: boolean;
+  /** Para el botón «Voy de camino» (solo en las citas de hoy). */
+  remite?: { empresa: string; remitente: string };
+}) {
   const direccion = [t.direccion, [t.codigoPostal, t.localidad].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const cuando = t.fechaCita ? (soloHora ? formatoHora.format(t.fechaCita) : verCita(t.fechaCita)) : "Sin cita";
 
@@ -87,12 +100,41 @@ function CitaTecnico({ t, soloHora, destacada = false }: { t: FilaTrabajo; soloH
           )}
         </div>
       )}
+      {remite && telefonoWhatsApp(t.clienteTelefono) && (
+        <AvisoRapido
+          trabajoId={t.id}
+          tipo="camino"
+          telefono={telefonoWhatsApp(t.clienteTelefono)}
+          textoHecho="Avisado: vas de camino"
+          oscuro={destacada}
+          bloque
+          datos={{
+            cliente: t.clienteNombre,
+            empresa: remite.empresa,
+            remitente: remite.remitente,
+            titulo: t.titulo,
+            fechaCita: t.fechaCita?.toISOString() ?? null,
+            direccion: direccion || null,
+            tecnico: null,
+          }}
+        >
+          Avisar: voy de camino
+        </AvisoRapido>
+      )}
     </div>
   );
 }
 
 /** Agenda del técnico: hoy, citas atrasadas, próximos días y trabajos sin cita. */
-export function AgendaTecnico({ trabajos }: { trabajos: FilaTrabajo[] }) {
+export function AgendaTecnico({
+  trabajos,
+  empresa,
+  remitente,
+}: {
+  trabajos: FilaTrabajo[];
+  empresa: string;
+  remitente: string;
+}) {
   const porFecha = (a: FilaTrabajo, b: FilaTrabajo) =>
     (a.fechaCita?.getTime() ?? 0) - (b.fechaCita?.getTime() ?? 0);
 
@@ -121,7 +163,13 @@ export function AgendaTecnico({ trabajos }: { trabajos: FilaTrabajo[] }) {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {s.lista.map((t, i) => (
-                  <CitaTecnico key={t.id} t={t} soloHora={s.soloHora} destacada={s.titulo === "Hoy" && i === 0} />
+                  <CitaTecnico
+                    key={t.id}
+                    t={t}
+                    soloHora={s.soloHora}
+                    destacada={s.titulo === "Hoy" && i === 0}
+                    remite={s.titulo === "Hoy" ? { empresa, remitente } : undefined}
+                  />
                 ))}
               </div>
             )}
