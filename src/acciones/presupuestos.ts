@@ -3,7 +3,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import { db, enLote } from "@/db";
 import { clientes, conceptos, empresas, eventosTrabajo, lineasPresupuesto, presupuestos, trabajos } from "@/db/schema";
@@ -16,18 +16,23 @@ import { conValores, texto, textoOpcional, type EstadoFormulario } from "@/lib/f
 import {
   calcularTotales,
   esEditable,
+  fechaDentroDe,
   hoyMadrid,
   leerEuros,
   leerNumero,
   TIPOS_IVA,
   UNIDADES,
   verEuros,
+  verFechaCorta,
   verNumeroPresupuesto,
   type TipoIva,
 } from "@/lib/importes";
 import { clienteDeEmpresa, trabajoAccesible } from "@/lib/pertenencia";
-import { aceptarPresupuesto, presupuestoAccesible } from "@/lib/presupuestos";
+import { aceptarPresupuesto, pdfPresupuesto, presupuestoAccesible } from "@/lib/presupuestos";
+import { correoConfigurado, enviarCorreo } from "@/lib/correo";
+import { correoPresupuesto, type DatosCorreoPresupuesto } from "@/lib/correo-presupuesto";
 import { hashToken, telefonoWhatsApp } from "@/lib/valoraciones";
+import { emailObligatorio, MAX, opcional, telefonoOpcional } from "@/lib/validaciones";
 
 const NUEVO = "nuevo"; // valor del desplegable para "crear un cliente nuevo"
 const MAX_LINEAS = 100;
@@ -101,8 +106,12 @@ const esquemaPresupuesto = z
       .min(3, { error: "Describe el trabajo que presupuestas (p. ej. «Reforma de baño»)." })
       .max(200, { error: "El título es demasiado largo." }),
     clienteId: z.string(),
-    nuevoClienteNombre: z.string(),
-    validoHasta: z.iso.date({ error: "Elige hasta qué día es válido el presupuesto." }),
+    nuevoClienteNombre: z.string().max(MAX.nombre, { error: "El nombre es demasiado largo." }),
+    nuevoClienteTelefono: telefonoOpcional,
+    notas: opcional(MAX.texto),
+    validoHasta: z.iso
+      .date({ error: "Elige hasta qué día es válido el presupuesto." })
+      .refine((v) => v <= fechaDentroDe(366), { error: "La validez no puede pasar de un año." }),
   })
   .refine((d) => d.clienteId !== NUEVO || d.nuevoClienteNombre.length >= 2, {
     path: ["nuevoClienteNombre"],
@@ -132,6 +141,8 @@ async function guardar(presupuestoId: string | null, formData: FormData): Promis
     titulo: texto(formData.get("titulo")),
     clienteId: texto(formData.get("clienteId")),
     nuevoClienteNombre: texto(formData.get("nuevoClienteNombre")),
+    nuevoClienteTelefono: texto(formData.get("nuevoClienteTelefono")),
+    notas: texto(formData.get("notas")),
     validoHasta: texto(formData.get("validoHasta")),
   });
   const lectura = leerLineas(texto(formData.get("lineas")));
@@ -161,7 +172,7 @@ async function guardar(presupuestoId: string | null, formData: FormData): Promis
       id: clienteId,
       empresaId,
       nombre: d.nuevoClienteNombre,
-      telefono: textoOpcional(formData.get("nuevoClienteTelefono")),
+      telefono: d.nuevoClienteTelefono,
     };
   } else {
     const cliente = await clienteDeEmpresa(d.clienteId, empresaId);
@@ -172,7 +183,7 @@ async function guardar(presupuestoId: string | null, formData: FormData): Promis
   const totales = calcularTotales(lineas);
   const valores = {
     titulo: d.titulo,
-    notas: textoOpcional(formData.get("notas")),
+    notas: d.notas,
     clienteId,
     trabajoId,
     validoHasta: d.validoHasta,
@@ -274,7 +285,15 @@ async function conceptosNuevos(empresaId: string, lineas: LineaValida[]) {
 // ---------------------------------------------------------------------------
 
 export type EstadoEnviarPresupuesto =
-  | (NonNullable<EstadoFormulario> & { enlace?: string; whatsapp?: string })
+  | (NonNullable<EstadoFormulario> & {
+      enlace?: string;
+      /** Token del enlace: se reenvía para mandarlo también por email sin invalidarlo. */
+      token?: string;
+      whatsapp?: string;
+      /** Para abrir el correo del propio autónomo si el envío automático no está configurado. */
+      asunto?: string;
+      texto?: string;
+    })
   | undefined;
 
 export async function enviarPresupuesto(
@@ -311,9 +330,129 @@ export async function enviarPresupuesto(
     `de ${datos.empresa} («${p.titulo}») por ${verEuros(actualizado.totalCentimos)} IVA incluido. ` +
     `Puedes verlo y aceptarlo desde aquí: ${enlace}`;
   const whatsapp = `https://wa.me/${telefonoWhatsApp(datos.telefono) ?? ""}?text=${encodeURIComponent(mensaje)}`;
+  const correo = correoPresupuesto(await datosCorreo(p.id, enlace, usuario.nombre));
 
   refresh();
-  return { ok: true, enlace, whatsapp };
+  return { ok: true, enlace, token, whatsapp, asunto: correo.asunto, texto: correo.texto };
+}
+
+/** Datos para el correo del presupuesto. */
+async function datosCorreo(presupuestoId: string, enlace: string, remitente: string): Promise<DatosCorreoPresupuesto> {
+  const [d] = await db
+    .select({
+      anio: presupuestos.anio,
+      numero: presupuestos.numero,
+      titulo: presupuestos.titulo,
+      totalCentimos: presupuestos.totalCentimos,
+      validoHasta: presupuestos.validoHasta,
+      cliente: clientes.nombre,
+      empresa: empresas.nombre,
+      telefono: empresas.telefono,
+      email: empresas.email,
+      direccion: empresas.direccion,
+      codigoPostal: empresas.codigoPostal,
+      localidad: empresas.localidad,
+    })
+    .from(presupuestos)
+    .innerJoin(empresas, eq(empresas.id, presupuestos.empresaId))
+    .innerJoin(clientes, eq(clientes.id, presupuestos.clienteId))
+    .where(eq(presupuestos.id, presupuestoId));
+  const lugar = [d.codigoPostal, d.localidad].filter(Boolean).join(" ");
+  return {
+    cliente: d.cliente,
+    empresa: {
+      nombre: d.empresa,
+      telefono: d.telefono,
+      email: d.email,
+      direccion: [d.direccion, lugar].filter(Boolean).join(", ") || null,
+    },
+    referencia: verNumeroPresupuesto(d.anio, d.numero),
+    titulo: d.titulo,
+    total: verEuros(d.totalCentimos),
+    validoHasta: verFechaCorta(d.validoHasta),
+    enlace,
+    remitente,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Enviar por email (con el PDF adjunto), usando el enlace ya generado
+// ---------------------------------------------------------------------------
+
+export async function enviarPresupuestoPorCorreo(
+  _: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const resultado = await porCorreo(formData);
+  return resultado?.ok ? resultado : conValores(formData, resultado);
+}
+
+async function porCorreo(formData: FormData): Promise<EstadoFormulario> {
+  const usuario = await exigirUsuarioEmpresa();
+  if (!correoConfigurado()) return { mensaje: "El envío de correos no está configurado." };
+  const p = await presupuestoAccesible(texto(formData.get("presupuestoId")), usuario);
+  if (!p) return { mensaje: "Presupuesto no encontrado." };
+
+  const email = emailObligatorio("Escribe el email del cliente.").safeParse(texto(formData.get("email")));
+  if (!email.success) return { errores: { email: email.error.issues.map((i) => i.message) } };
+
+  // El token tiene que ser el del enlace vigente: así el email lleva el mismo enlace que el WhatsApp.
+  const token = texto(formData.get("token"));
+  const [vigente] = await db
+    .select({ id: presupuestos.id, clienteId: presupuestos.clienteId, trabajoId: presupuestos.trabajoId })
+    .from(presupuestos)
+    .where(
+      and(
+        eq(presupuestos.id, p.id),
+        eq(presupuestos.empresaId, usuario.empresaId),
+        eq(presupuestos.tokenHash, hashToken(token)),
+        eq(presupuestos.estado, "enviado"),
+      ),
+    );
+  if (!vigente) return { mensaje: "Este enlace ya no es el vigente. Recarga la página y vuelve a enviarlo." };
+
+  const [empresa] = await db
+    .select({ email: empresas.email })
+    .from(empresas)
+    .where(eq(empresas.id, usuario.empresaId));
+  const generado = await pdfPresupuesto(p.id);
+  if (!generado) return { mensaje: "Presupuesto no encontrado." };
+
+  const enlace = `${await origenPublico()}/presupuesto/${token}`;
+  const datos = await datosCorreo(p.id, enlace, usuario.nombre);
+  const correo = correoPresupuesto(datos);
+  const envio = await enviarCorreo({
+    para: email.data,
+    asunto: correo.asunto,
+    html: correo.html,
+    texto: correo.texto,
+    nombreRemitente: datos.empresa.nombre,
+    // Las respuestas del cliente van a la empresa (o, si no tiene email, a quien lo envía).
+    responderA: empresa?.email ?? usuario.email,
+    adjuntos: [{ nombre: `presupuesto-${generado.ref}.pdf`, contenido: generado.pdf }],
+  });
+  if (!envio.ok) return { mensaje: envio.error };
+
+  // Si el cliente no tenía email, se le guarda para la próxima vez.
+  await enLote([
+    db
+      .update(clientes)
+      .set({ email: email.data })
+      .where(and(eq(clientes.id, vigente.clienteId), eq(clientes.empresaId, usuario.empresaId), isNull(clientes.email))),
+    ...(vigente.trabajoId
+      ? [
+          db.insert(eventosTrabajo).values({
+            empresaId: usuario.empresaId,
+            trabajoId: vigente.trabajoId,
+            usuarioId: usuario.id,
+            nota: `Presupuesto ${generado.ref} enviado por email a ${email.data}.`,
+          }),
+        ]
+      : []),
+  ]);
+
+  refresh();
+  return { ok: true, mensaje: `Enviado a ${email.data}.` };
 }
 
 // ---------------------------------------------------------------------------
@@ -332,7 +471,7 @@ export async function marcarPresupuesto(_: EstadoFormulario, formData: FormData)
       empresaId: usuario.empresaId,
       usuarioId: usuario.id,
       desde: ["borrador", "enviado"],
-      aceptadoPor: textoOpcional(formData.get("aceptadoPor")),
+      aceptadoPor: textoOpcional(formData.get("aceptadoPor"))?.slice(0, MAX.nombre) ?? null,
       firmaUrl: null,
     });
     if (!ok) return { mensaje: "Este presupuesto ya tiene respuesta." };
@@ -414,6 +553,7 @@ export async function responderPresupuesto(_: EstadoFormulario, formData: FormDa
   const firma = leerFirma(texto(formData.get("firma") ?? ""));
   const errores: Record<string, string[]> = {};
   if (!nombre || nombre.length < 2) errores.nombre = ["Escribe tu nombre."];
+  else if (nombre.length > MAX.nombre) errores.nombre = ["El nombre es demasiado largo."];
   if (!firma) errores.firma = ["Firma dentro del recuadro para aceptar."];
   if (Object.keys(errores).length) return { errores, valores: { nombre: nombre ?? "" } };
 

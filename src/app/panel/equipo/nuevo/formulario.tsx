@@ -46,8 +46,8 @@ export function FormularioEmpleado() {
             errores={e.email}
             autoComplete="off"
           />
-          <Campo etiqueta="Teléfono" name="telefono" type="tel" defaultValue={v.telefono} />
-          <Campo etiqueta="Oficio" name="oficio" placeholder="Fontanero, electricista…" defaultValue={v.oficio} />
+          <Campo etiqueta="Teléfono" name="telefono" type="tel" defaultValue={v.telefono} errores={e.telefono} />
+          <Campo etiqueta="Oficio" name="oficio" placeholder="Fontanero, electricista…" defaultValue={v.oficio} errores={e.oficio} />
         </div>
         <p className="text-sm text-zinc-600">
           Se generará una contraseña temporal que el empleado tendrá que cambiar la primera vez que entre. Solo verá los

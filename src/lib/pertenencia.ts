@@ -47,6 +47,7 @@ export async function trabajoDeEmpresa(id: string, empresaId: string) {
       tecnicoId: trabajos.tecnicoId,
       fechaCita: trabajos.fechaCita,
       fechaFinalizacion: trabajos.fechaFinalizacion,
+      importeCentimos: trabajos.importeCentimos,
     })
     .from(trabajos)
     .where(and(eq(trabajos.id, id), eq(trabajos.empresaId, empresaId)));

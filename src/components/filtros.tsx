@@ -1,7 +1,13 @@
 import Link from "next/link";
 
 /** Fila de filtros como enlaces (funciona sin JavaScript). El activo va relleno en tinta. */
-export function Filtros({ opciones, activo }: { opciones: { clave: string; texto: string; href: string }[]; activo: string }) {
+export function Filtros({
+  opciones,
+  activo,
+}: {
+  opciones: { clave: string; texto: string; href: string; cuenta?: number }[];
+  activo: string;
+}) {
   return (
     <nav aria-label="Filtros" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
       {opciones.map((o) => (
@@ -16,6 +22,9 @@ export function Filtros({ opciones, activo }: { opciones: { clave: string; texto
           }`}
         >
           {o.texto}
+          {o.cuenta !== undefined && (
+            <span className={`cifra ml-1.5 text-xs ${o.clave === activo ? "text-zinc-300" : "text-zinc-500"}`}>{o.cuenta}</span>
+          )}
         </Link>
       ))}
     </nav>

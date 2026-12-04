@@ -6,22 +6,28 @@ import { trabajos, usuarios, valoraciones } from "@/db/schema";
 import { exigirPropietario } from "@/lib/dal";
 import { ESTADOS_ABIERTOS } from "@/lib/etiquetas";
 import { verFechaHora } from "@/lib/fechas";
-import { Cargando, EnlaceBoton, Encabezado, Insignia, Tarjeta } from "@/components/ui";
+import Link from "next/link";
+import { Cargando, claseBotonSecundario, EnlaceBoton, Encabezado, Insignia } from "@/components/ui";
+import { Filtros } from "@/components/filtros";
+import { IconoEstrella } from "@/components/iconos";
+import { url } from "@/components/paginacion";
 import { AccionesEmpleado } from "./acciones-empleado";
 import { Estrellas } from "@/components/estrellas";
 
 export const metadata: Metadata = { title: "Equipo" };
 
-export default function PaginaEquipo() {
+export default function PaginaEquipo(props: PageProps<"/panel/equipo">) {
   return (
     <Suspense fallback={<Cargando />}>
-      <Equipo />
+      <Equipo searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function Equipo() {
+async function Equipo({ searchParams }: { searchParams: PageProps<"/panel/equipo">["searchParams"] }) {
   const responsable = await exigirPropietario();
+  const parametros = await searchParams;
+  const verDesactivados = parametros.ver === "desactivados";
 
   const miembros = await db
     .select({
@@ -44,6 +50,9 @@ async function Equipo() {
     .orderBy(asc(usuarios.rol), sql`${usuarios.activo} desc`, asc(usuarios.nombre));
 
   const empleados = miembros.filter((m) => m.rol === "empleado");
+  const activos = empleados.filter((e) => e.activo).length;
+  const desactivados = empleados.length - activos;
+  const visibles = miembros.filter((m) => (verDesactivados ? !m.activo : m.activo));
 
   // Valoración media de cada técnico (consulta aparte para no mezclar recuentos).
   const medias = new Map(
@@ -61,44 +70,62 @@ async function Equipo() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Encabezado
         titulo="Equipo"
         subtitulo={
           empleados.length === 0
             ? "Da de alta a tus técnicos para asignarles trabajos."
-            : `${empleados.filter((e) => e.activo).length} ${empleados.filter((e) => e.activo).length === 1 ? "técnico activo" : "técnicos activos"}`
+            : `${activos} ${activos === 1 ? "técnico activo" : "técnicos activos"}`
         }
       >
+        <Link href="/panel/valoraciones" className={claseBotonSecundario}>
+          <IconoEstrella />
+          Valoraciones
+        </Link>
         <EnlaceBoton nuevo href="/panel/equipo/nuevo">Nuevo empleado</EnlaceBoton>
       </Encabezado>
 
-      <ul className="space-y-3">
-        {miembros.map((m) => (
-          <li key={m.id}>
-            <Tarjeta className={`flex flex-wrap items-start justify-between gap-4 ${m.activo ? "" : "opacity-70"}`}>
+      {desactivados > 0 && (
+        <Filtros
+          activo={verDesactivados ? "desactivados" : "activos"}
+          opciones={[
+            { clave: "activos", texto: "Activos", cuenta: activos + 1, href: "/panel/equipo" },
+            { clave: "desactivados", texto: "Desactivados", cuenta: desactivados, href: "/panel/equipo?ver=desactivados" },
+          ]}
+        />
+      )}
+
+      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+        {visibles.map((m) => {
+          const media = medias.get(m.id);
+          return (
+            <li key={m.id} className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="min-w-0 space-y-0.5">
-                <p className="flex flex-wrap items-center gap-2 font-medium text-zinc-950">
+                <p className="flex flex-wrap items-center gap-2 font-semibold text-zinc-950">
                   {m.nombre}
                   {m.rol === "propietario" ? (
                     <span className="text-sm font-normal text-zinc-500">· Responsable (tú)</span>
                   ) : (
-                    <Insignia activa={m.activo} si="Activo" no="Desactivado" />
+                    !m.activo && <Insignia activa={false} si="Activo" no="Desactivado" />
                   )}
                 </p>
-                <p className="break-all text-sm text-zinc-600">
-                  {[m.oficio, m.email, m.telefono].filter(Boolean).join(" · ")}
+                <p className="truncate text-sm text-zinc-600">{[m.oficio, m.telefono, m.email].filter(Boolean).join(" · ")}</p>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
+                  <Link
+                    href={url("/panel/trabajos", { filtro: "abiertos", tecnico: m.id })}
+                    className="font-semibold text-marca-700 hover:underline"
+                  >
+                    {m.abiertos} {m.abiertos === 1 ? "trabajo abierto" : "trabajos abiertos"}
+                  </Link>
+                  <span>{m.ultimoAcceso ? `Último acceso ${verFechaHora(m.ultimoAcceso)}` : "Aún no ha entrado"}</span>
+                  {media && <Estrellas puntuacion={Math.round(media.media * 10) / 10} total={media.total} />}
                 </p>
-                <p className="text-xs text-zinc-500">
-                  {m.abiertos} {m.abiertos === 1 ? "trabajo abierto" : "trabajos abiertos"} ·{" "}
-                  {m.ultimoAcceso ? `último acceso ${verFechaHora(m.ultimoAcceso)}` : "aún no ha entrado"}
-                </p>
-                {medias.get(m.id) && <Estrellas puntuacion={Math.round(medias.get(m.id)!.media * 10) / 10} total={medias.get(m.id)!.total} />}
               </div>
               {m.rol === "empleado" && <AccionesEmpleado usuarioId={m.id} activo={m.activo} nombre={m.nombre} />}
-            </Tarjeta>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

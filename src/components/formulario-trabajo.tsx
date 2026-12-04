@@ -5,6 +5,7 @@ import { guardarTrabajo } from "@/acciones/trabajos";
 import type { OpcionesFormulario } from "@/lib/consultas";
 import { nombrePrioridad, PRIORIDADES } from "@/lib/etiquetas";
 import { BotonEnviar } from "./boton-enviar";
+import { SelectorCliente } from "./selector-cliente";
 import { AreaTexto, Aviso, Campo, Selector, Tarjeta } from "./ui";
 
 export type DatosTrabajo = {
@@ -47,6 +48,7 @@ export function FormularioTrabajo({
   const [clienteId, setClienteId] = useState(
     trabajo?.clienteId ?? clienteInicialId ?? (opciones.clientes.length === 0 ? NUEVO : ""),
   );
+  const [nombreNuevo, setNombreNuevo] = useState("");
   const [aseguradoraId, setAseguradoraId] = useState(
     trabajo?.aseguradoraId ?? (opciones.aseguradoras.length === 0 ? NUEVO : ""),
   );
@@ -110,8 +112,7 @@ export function FormularioTrabajo({
           name="descripcion"
           rows={4}
           placeholder="Qué ha pasado, qué daños hay, qué hay que reparar…"
-          defaultValue={v("descripcion", trabajo?.descripcion)}
-        />
+          defaultValue={v("descripcion", trabajo?.descripcion)} errores={e?.descripcion} />
       </Tarjeta>
 
       {/* Cliente */}
@@ -119,20 +120,13 @@ export function FormularioTrabajo({
         <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">
           {esSiniestro ? "Asegurado / cliente" : "Cliente"}
         </h2>
-        <Selector
-          etiqueta="Cliente"
-          name="clienteId"
-          value={clienteId}
-          onChange={(ev) => setClienteId(ev.target.value)}
-          required
-          vacio="Elige un cliente…"
-          opciones={[
-            { valor: NUEVO, texto: "+ Nuevo cliente" },
-            ...opciones.clientes.map((c) => ({
-              valor: c.id,
-              texto: c.telefono ? `${c.nombre} · ${c.telefono}` : c.nombre,
-            })),
-          ]}
+        <SelectorCliente
+          clientes={opciones.clientes}
+          valor={clienteId}
+          alCambiar={(id, nombre) => {
+            setClienteId(id);
+            if (nombre) setNombreNuevo(nombre);
+          }}
           errores={e?.clienteId}
         />
         {clienteId === NUEVO && (
@@ -140,11 +134,12 @@ export function FormularioTrabajo({
             <Campo
               etiqueta="Nombre"
               name="nuevoClienteNombre"
-              defaultValue={v("nuevoClienteNombre")}
+              key={nombreNuevo}
+              defaultValue={v("nuevoClienteNombre") || nombreNuevo}
               required
               errores={e?.nuevoClienteNombre}
             />
-            <Campo etiqueta="Teléfono" name="nuevoClienteTelefono" type="tel" defaultValue={v("nuevoClienteTelefono")} />
+            <Campo etiqueta="Teléfono" name="nuevoClienteTelefono" type="tel" defaultValue={v("nuevoClienteTelefono")} errores={e?.nuevoClienteTelefono} />
             <Campo
               etiqueta="Email"
               name="nuevoClienteEmail"
@@ -158,16 +153,14 @@ export function FormularioTrabajo({
           etiqueta="Dirección del trabajo"
           name="direccion"
           autoComplete="street-address"
-          defaultValue={v("direccion", trabajo?.direccion)}
-        />
+          defaultValue={v("direccion", trabajo?.direccion)} errores={e?.direccion} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo
             etiqueta="Código postal"
             name="codigoPostal"
             inputMode="numeric"
-            defaultValue={v("codigoPostal", trabajo?.codigoPostal)}
-          />
-          <Campo etiqueta="Localidad" name="localidad" defaultValue={v("localidad", trabajo?.localidad)} />
+            defaultValue={v("codigoPostal", trabajo?.codigoPostal)} errores={e?.codigoPostal} />
+          <Campo etiqueta="Localidad" name="localidad" defaultValue={v("localidad", trabajo?.localidad)} errores={e?.localidad} />
         </div>
       </Tarjeta>
 
@@ -201,16 +194,14 @@ export function FormularioTrabajo({
             <Campo
               etiqueta="Nº de siniestro"
               name="numeroSiniestro"
-              defaultValue={v("numeroSiniestro", trabajo?.numeroSiniestro)}
-            />
-            <Campo etiqueta="Nº de póliza" name="numeroPoliza" defaultValue={v("numeroPoliza", trabajo?.numeroPoliza)} />
-            <Campo etiqueta="Perito" name="perito" defaultValue={v("perito", trabajo?.perito)} />
+              defaultValue={v("numeroSiniestro", trabajo?.numeroSiniestro)} errores={e?.numeroSiniestro} />
+            <Campo etiqueta="Nº de póliza" name="numeroPoliza" defaultValue={v("numeroPoliza", trabajo?.numeroPoliza)} errores={e?.numeroPoliza} />
+            <Campo etiqueta="Perito" name="perito" defaultValue={v("perito", trabajo?.perito)} errores={e?.perito} />
             <Campo
               etiqueta="Teléfono del perito"
               name="telefonoPerito"
               type="tel"
-              defaultValue={v("telefonoPerito", trabajo?.telefonoPerito)}
-            />
+              defaultValue={v("telefonoPerito", trabajo?.telefonoPerito)} errores={e?.telefonoPerito} />
           </div>
         </Tarjeta>
       )}

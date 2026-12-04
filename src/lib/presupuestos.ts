@@ -5,7 +5,7 @@
  */
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
 import { db, enLote } from "@/db";
 import { clientes, empresas, eventosTrabajo, presupuestos, trabajos } from "@/db/schema";
@@ -83,12 +83,19 @@ export async function aceptarPresupuesto(d: DatosAceptacion): Promise<boolean> {
   const quien = d.aceptadoPor ? ` por ${d.aceptadoPor}` : "";
 
   if (p.trabajoId) {
-    await db.insert(eventosTrabajo).values({
-      empresaId: d.empresaId,
-      trabajoId: p.trabajoId,
-      usuarioId: d.usuarioId,
-      nota: `Presupuesto ${ref} aceptado${quien}.`,
-    });
+    await enLote([
+      // Si el trabajo aún no tiene importe a cobrar, toma el del presupuesto.
+      db
+        .update(trabajos)
+        .set({ importeCentimos: p.totalCentimos })
+        .where(and(eq(trabajos.id, p.trabajoId), eq(trabajos.empresaId, d.empresaId), isNull(trabajos.importeCentimos))),
+      db.insert(eventosTrabajo).values({
+        empresaId: d.empresaId,
+        trabajoId: p.trabajoId,
+        usuarioId: d.usuarioId,
+        nota: `Presupuesto ${ref} aceptado${quien}.`,
+      }),
+    ]);
     return true;
   }
 
@@ -110,6 +117,7 @@ export async function aceptarPresupuesto(d: DatosAceptacion): Promise<boolean> {
           origen: "particular",
           estado: "nuevo",
           clienteId: p.clienteId,
+          importeCentimos: p.totalCentimos,
           direccion: cliente?.direccion ?? null,
           codigoPostal: cliente?.codigoPostal ?? null,
           localidad: cliente?.localidad ?? null,
@@ -133,10 +141,10 @@ export async function aceptarPresupuesto(d: DatosAceptacion): Promise<boolean> {
   }
 }
 
-/** Respuesta con el PDF del presupuesto (sin comprobar permisos: hazlo antes de llamarla). */
-export async function responderPdfPresupuesto(presupuestoId: string): Promise<Response> {
+/** PDF del presupuesto y su referencia (sin comprobar permisos: hazlo antes de llamarla). */
+export async function pdfPresupuesto(presupuestoId: string) {
   const p = await obtenerPresupuesto(presupuestoId);
-  if (!p) return new Response("No encontrado", { status: 404 });
+  if (!p) return null;
   const [empresa] = await db
     .select({
       nombre: empresas.nombre,
@@ -182,6 +190,14 @@ export async function responderPdfPresupuesto(presupuestoId: string): Promise<Re
         : null,
   });
 
+  return { pdf, ref };
+}
+
+/** Respuesta con el PDF del presupuesto (sin comprobar permisos: hazlo antes de llamarla). */
+export async function responderPdfPresupuesto(presupuestoId: string): Promise<Response> {
+  const resultado = await pdfPresupuesto(presupuestoId);
+  if (!resultado) return new Response("No encontrado", { status: 404 });
+  const { pdf, ref } = resultado;
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",

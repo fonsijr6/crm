@@ -50,6 +50,7 @@ export function FormularioParte({ datos }: { datos: Datos }) {
           rows={3}
           placeholder={"1 llave de paso 1/2\"\n2 m de tubo multicapa"}
           defaultValue={valor("materiales")}
+          errores={e.materiales}
         />
         <p className="text-xs text-zinc-500">Si no pones la hora de salida, al firmar se usará la hora actual.</p>
       </Tarjeta>

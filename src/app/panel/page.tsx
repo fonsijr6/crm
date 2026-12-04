@@ -6,6 +6,8 @@ import { AgendaTecnico } from "@/components/agenda";
 import { citasDeManana, listarTrabajos, proximasCitas, resumenPanel } from "@/lib/consultas";
 import { RecordatoriosManana } from "@/components/recordatorios";
 import { verCita } from "@/lib/fechas";
+import { totalPorCobrar } from "@/lib/consultas-cobros";
+import { verEuros } from "@/lib/importes";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, EnlaceBoton, Tarjeta } from "@/components/ui";
 
@@ -46,18 +48,19 @@ async function Inicio() {
     );
   }
 
-  const [resumen, citas, recientes, manana] = await Promise.all([
+  const [resumen, citas, recientes, manana, porCobrar] = await Promise.all([
     resumenPanel(usuario.empresaId),
     proximasCitas(usuario.empresaId),
     listarTrabajos(usuario.empresaId, { filtro: "abiertos", limite: 5 }),
     citasDeManana(usuario.empresaId),
+    totalPorCobrar(usuario.empresaId),
   ]);
 
   const cifras = [
     { valor: resumen.abiertos, texto: "Abiertos", href: "/panel/trabajos" },
-    { valor: resumen.sinAsignar, texto: "Sin asignar", href: "/panel/trabajos" },
+    { valor: resumen.sinAsignar, texto: "Sin asignar", href: "/panel/trabajos?filtro=abiertos&tecnico=sin" },
     { valor: resumen.citasHoy, texto: "Citas hoy", href: "/panel/trabajos" },
-    { valor: resumen.pendientesCobro, texto: "Pendientes de cobro", href: "/panel/trabajos?filtro=terminados" },
+    { valor: verEuros(porCobrar.totalCentimos), texto: "Por cobrar", href: "/panel/cobros" },
   ];
 
   return (
@@ -80,7 +83,7 @@ async function Inicio() {
         {cifras.map((c) => (
           <Link key={c.texto} href={c.href}>
             <Tarjeta className="transition hover:border-zinc-300">
-              <p className="text-3xl font-semibold tabular-nums text-zinc-950">{c.valor}</p>
+              <p className="whitespace-nowrap text-[clamp(1.25rem,6vw,1.875rem)] font-semibold tabular-nums text-zinc-950">{c.valor}</p>
               <p className="text-sm text-zinc-600">{c.texto}</p>
             </Tarjeta>
           </Link>

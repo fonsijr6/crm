@@ -4,8 +4,9 @@
  * número que el cliente ya conoce. Este archivo se usa en el navegador y en el servidor.
  */
 import type { Estado } from "./etiquetas";
+import { verEuros } from "./importes";
 
-export const TIPOS_AVISO = ["cita", "recordatorio", "camino", "terminado", "libre"] as const;
+export const TIPOS_AVISO = ["cita", "recordatorio", "camino", "terminado", "libre", "cobro"] as const;
 export type TipoAviso = (typeof TIPOS_AVISO)[number];
 
 export const nombreAviso: Record<TipoAviso, string> = {
@@ -14,6 +15,7 @@ export const nombreAviso: Record<TipoAviso, string> = {
   camino: "Voy de camino",
   terminado: "Trabajo terminado",
   libre: "Otro mensaje",
+  cobro: "Recordar el pago",
 };
 
 /** Lo que queda anotado en el historial del trabajo. */
@@ -23,6 +25,7 @@ export const notaAviso: Record<TipoAviso, string> = {
   camino: "Aviso por WhatsApp: de camino.",
   terminado: "Aviso por WhatsApp: trabajo terminado.",
   libre: "Mensaje por WhatsApp al cliente.",
+  cobro: "Aviso por WhatsApp: recordatorio de pago.",
 };
 
 export const MINUTOS_CAMINO = [10, 20, 30, 45] as const;
@@ -51,6 +54,8 @@ export type DatosAviso = {
   direccion: string | null;
   /** Técnico asignado (para «irá Pedro»). */
   tecnico: string | null;
+  /** Lo que falta por cobrar, en céntimos (para recordar el pago). */
+  pendienteCentimos?: number | null;
 };
 
 const ZONA = "Europe/Madrid";
@@ -103,13 +108,28 @@ export function textoAviso(tipo: TipoAviso, d: DatosAviso, opciones: { minutos?:
     }
     case "terminado":
       return `${hola}, hemos terminado el trabajo «${d.titulo}». Gracias por confiar en ${d.empresa}. Para cualquier cosa, aquí nos tienes.`;
+    case "cobro": {
+      const cuanto = d.pendienteCentimos ? ` de ${verEuros(d.pendienteCentimos)}` : "";
+      return (
+        `${hola}, te escribo de ${d.empresa} por el trabajo «${d.titulo}». Nos queda pendiente el pago${cuanto}. ` +
+        `Cuando puedas, dinos cómo te viene mejor pagarlo (Bizum, transferencia…). ¡Muchas gracias!`
+      );
+    }
     case "libre":
       return `${hola}, `;
   }
 }
 
-/** Avisos que tienen sentido según el estado del trabajo y su cita. */
-export function avisosDisponibles(estado: Estado, fechaCita: string | null, ahora = new Date()): TipoAviso[] {
+/**
+ * Avisos que tienen sentido según el estado del trabajo y su cita.
+ * `debeCliente`: el cliente tiene un pago pendiente (no en siniestros: ahí paga la aseguradora).
+ */
+export function avisosDisponibles(
+  estado: Estado,
+  fechaCita: string | null,
+  debeCliente = false,
+  ahora = new Date(),
+): TipoAviso[] {
   const abierto = ["nuevo", "asignado", "en_curso", "pendiente"].includes(estado);
   const terminado = ["finalizado", "facturado", "cobrado"].includes(estado);
   const citaPorVenir = !!fechaCita && diasDesdeHoy(new Date(fechaCita), ahora) >= 0;
@@ -117,6 +137,7 @@ export function avisosDisponibles(estado: Estado, fechaCita: string | null, ahor
   if (abierto && citaPorVenir) lista.push("cita", "recordatorio");
   if (abierto) lista.push("camino");
   if (terminado) lista.push("terminado");
+  if (debeCliente) lista.push("cobro");
   lista.push("libre");
   return lista;
 }

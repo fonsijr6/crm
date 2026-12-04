@@ -8,6 +8,7 @@ import { obtenerPresupuesto } from "@/lib/consultas-presupuestos";
 import { verFechaHora } from "@/lib/fechas";
 import { esEditable, estadoVisible, verFechaCorta, verNumeroPresupuesto } from "@/lib/importes";
 import { presupuestoAccesible } from "@/lib/presupuestos";
+import { correoConfigurado } from "@/lib/correo";
 import { BotonBorrar } from "@/components/boton-borrar";
 import { IconoDocumento } from "@/components/iconos";
 import { DetalleLineas, EtiquetaPresupuesto } from "@/components/presupuesto";
@@ -119,7 +120,12 @@ async function Detalle({ params }: { params: PageProps<"/panel/presupuestos/[id]
                   {p.enviadoEn && (
                     <p className="text-sm text-zinc-600">Enviado el {verFechaHora(p.enviadoEn)}.</p>
                   )}
-                  <EnviarPresupuesto presupuestoId={p.id} enviado={p.estado === "enviado"} />
+                  <EnviarPresupuesto
+                    presupuestoId={p.id}
+                    enviado={p.estado === "enviado"}
+                    emailCliente={p.clienteEmail}
+                    correoAutomatico={correoConfigurado()}
+                  />
                 </>
               )}
             </Tarjeta>

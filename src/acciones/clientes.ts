@@ -8,14 +8,33 @@ import { db } from "@/db";
 import { clientes, trabajos } from "@/db/schema";
 import { exigirPropietario } from "@/lib/dal";
 import { TIPOS_CLIENTE } from "@/lib/etiquetas";
-import { conValores, limpiarEmail, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { conValores, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import {
+  campos,
+  codigoPostalOpcional,
+  emailOpcional,
+  erroresDe,
+  MAX,
+  nifOpcional,
+  obligatorio,
+  opcional,
+  telefonoOpcional,
+} from "@/lib/validaciones";
 import { clienteDeEmpresa } from "@/lib/pertenencia";
 
 const esquemaCliente = z.object({
-  nombre: z.string().min(2, { error: "Escribe el nombre del cliente." }),
+  nombre: obligatorio("Escribe el nombre del cliente."),
   tipo: z.enum(TIPOS_CLIENTE, { error: "Elige un tipo de cliente." }),
-  email: z.email({ error: "El email no es válido." }).nullable(),
+  email: emailOpcional,
+  telefono: telefonoOpcional,
+  nif: nifOpcional,
+  direccion: opcional(MAX.direccion),
+  codigoPostal: codigoPostalOpcional,
+  localidad: opcional(MAX.localidad),
+  provincia: opcional(MAX.localidad),
+  notas: opcional(MAX.nota),
 });
+const CAMPOS = ["nombre", "tipo", "email", "telefono", "nif", "direccion", "codigoPostal", "localidad", "provincia", "notas"] as const;
 
 /** Crea (clienteId = null) o modifica un cliente de la empresa del usuario. */
 export async function guardarCliente(_: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
@@ -26,24 +45,10 @@ export async function guardarCliente(_: EstadoFormulario, formData: FormData): P
 async function guardar(clienteId: string | null, formData: FormData): Promise<EstadoFormulario> {
   const usuario = await exigirPropietario();
 
-  const email = limpiarEmail(formData.get("email"));
-  const datos = esquemaCliente.safeParse({
-    nombre: texto(formData.get("nombre")),
-    tipo: texto(formData.get("tipo")) || "particular",
-    email: email === "" ? null : email,
-  });
-  if (!datos.success) return { errores: z.flattenError(datos.error).fieldErrors };
-
-  const valores = {
-    ...datos.data,
-    nif: textoOpcional(formData.get("nif"))?.toUpperCase() ?? null,
-    telefono: textoOpcional(formData.get("telefono")),
-    direccion: textoOpcional(formData.get("direccion")),
-    codigoPostal: textoOpcional(formData.get("codigoPostal")),
-    localidad: textoOpcional(formData.get("localidad")),
-    provincia: textoOpcional(formData.get("provincia")),
-    notas: textoOpcional(formData.get("notas")),
-  };
+  const leidos = campos(formData, CAMPOS);
+  const datos = esquemaCliente.safeParse({ ...leidos, tipo: leidos.tipo || "particular" });
+  if (!datos.success) return { errores: erroresDe(datos.error) };
+  const valores = datos.data;
 
   let id = clienteId;
   if (id) {

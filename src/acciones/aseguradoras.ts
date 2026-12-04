@@ -7,13 +7,19 @@ import * as z from "zod";
 import { db } from "@/db";
 import { aseguradoras, trabajos } from "@/db/schema";
 import { exigirPropietario } from "@/lib/dal";
-import { conValores, limpiarEmail, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { conValores, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { campos, emailOpcional, erroresDe, MAX, nifOpcional, obligatorio, opcional, telefonoOpcional } from "@/lib/validaciones";
 import { aseguradoraDeEmpresa } from "@/lib/pertenencia";
 
 const esquemaAseguradora = z.object({
-  nombre: z.string().min(2, { error: "Escribe el nombre de la aseguradora." }),
-  email: z.email({ error: "El email no es válido." }).nullable(),
+  nombre: obligatorio("Escribe el nombre de la aseguradora."),
+  email: emailOpcional,
+  nif: nifOpcional,
+  personaContacto: opcional(MAX.nombre),
+  telefono: telefonoOpcional,
+  notas: opcional(MAX.nota),
 });
+const CAMPOS = ["nombre", "email", "nif", "personaContacto", "telefono", "notas"] as const;
 
 /** Crea (aseguradoraId = null) o modifica una aseguradora de la empresa. */
 export async function guardarAseguradora(_: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
@@ -24,20 +30,9 @@ export async function guardarAseguradora(_: EstadoFormulario, formData: FormData
 async function guardar(aseguradoraId: string | null, formData: FormData): Promise<EstadoFormulario> {
   const usuario = await exigirPropietario();
 
-  const email = limpiarEmail(formData.get("email"));
-  const datos = esquemaAseguradora.safeParse({
-    nombre: texto(formData.get("nombre")),
-    email: email === "" ? null : email,
-  });
-  if (!datos.success) return { errores: z.flattenError(datos.error).fieldErrors };
-
-  const valores = {
-    ...datos.data,
-    nif: textoOpcional(formData.get("nif"))?.toUpperCase() ?? null,
-    personaContacto: textoOpcional(formData.get("personaContacto")),
-    telefono: textoOpcional(formData.get("telefono")),
-    notas: textoOpcional(formData.get("notas")),
-  };
+  const datos = esquemaAseguradora.safeParse(campos(formData, CAMPOS));
+  if (!datos.success) return { errores: erroresDe(datos.error) };
+  const valores = datos.data;
 
   if (aseguradoraId) {
     if (!(await aseguradoraDeEmpresa(aseguradoraId, usuario.empresaId))) {

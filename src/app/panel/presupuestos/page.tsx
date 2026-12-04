@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
-import { FILTROS_PRESUPUESTOS, listarPresupuestos, type FiltroPresupuestos } from "@/lib/consultas-presupuestos";
+import {
+  contarPresupuestos,
+  FILTROS_PRESUPUESTOS,
+  listarPresupuestos,
+  type FiltroPresupuestos,
+} from "@/lib/consultas-presupuestos";
 import { Filtros } from "@/components/filtros";
+import { leerPagina, Paginacion, POR_PAGINA, url } from "@/components/paginacion";
 import { ListaPresupuestos } from "@/components/presupuesto";
-import { Cargando, claseBotonSecundario, EnlaceBoton, Encabezado } from "@/components/ui";
+import { Cargando, claseBotonSecundario, claseInput, EnlaceBoton, Encabezado } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Presupuestos" };
 
@@ -23,13 +29,18 @@ async function Listado({ searchParams }: { searchParams: PageProps<"/panel/presu
   const usuario = await exigirUsuarioEmpresa();
   const parametros = await searchParams;
   const filtro: FiltroPresupuestos = esFiltro(parametros.filtro) ? parametros.filtro : "abiertos";
+  const busqueda = typeof parametros.q === "string" ? parametros.q.trim().slice(0, 100) : "";
+  const pagina = leerPagina(parametros.p);
   const propietario = esPropietario(usuario);
 
   // Un técnico ve los presupuestos que ha hecho él.
-  const presupuestos = await listarPresupuestos(usuario.empresaId, {
-    filtro,
-    creadoPor: propietario ? undefined : usuario.id,
-  });
+  const opciones = { filtro, busqueda, creadoPor: propietario ? undefined : usuario.id };
+  const [presupuestos, cuentas] = await Promise.all([
+    listarPresupuestos(usuario.empresaId, { ...opciones, limite: POR_PAGINA, desde: (pagina - 1) * POR_PAGINA }),
+    contarPresupuestos(usuario.empresaId, opciones),
+  ]);
+  const enlace = (cambios: Record<string, string | number>) =>
+    url("/panel/presupuestos", { filtro, q: busqueda, ...cambios });
 
   return (
     <div className="space-y-4">
@@ -48,17 +59,36 @@ async function Listado({ searchParams }: { searchParams: PageProps<"/panel/presu
         opciones={(Object.keys(FILTROS_PRESUPUESTOS) as FiltroPresupuestos[]).map((clave) => ({
           clave,
           texto: FILTROS_PRESUPUESTOS[clave].texto,
-          href: `/panel/presupuestos?filtro=${clave}`,
+          cuenta: cuentas[clave],
+          href: enlace({ filtro: clave, p: 1 }),
         }))}
       />
+      <form action="/panel/presupuestos" className="flex gap-2" role="search">
+        <input type="hidden" name="filtro" value={filtro} />
+        <input
+          type="search"
+          name="q"
+          defaultValue={busqueda}
+          maxLength={100}
+          placeholder="Buscar por número, título o cliente…"
+          aria-label="Buscar presupuestos"
+          className={claseInput}
+        />
+        <button type="submit" className={claseBotonSecundario}>
+          Buscar
+        </button>
+      </form>
       <ListaPresupuestos
         presupuestos={presupuestos}
         vacio={
-          filtro === "abiertos"
-            ? "No hay presupuestos pendientes. Crea uno con «Nuevo presupuesto»."
-            : "No hay presupuestos en esta lista."
+          busqueda
+            ? `No hay presupuestos que coincidan con «${busqueda}».`
+            : filtro === "abiertos"
+              ? "No hay presupuestos pendientes. Crea uno con «Nuevo presupuesto»."
+              : "No hay presupuestos en esta lista."
         }
       />
+      <Paginacion pagina={pagina} total={cuentas[filtro]} enlace={(p) => enlace({ p })} />
     </div>
   );
 }

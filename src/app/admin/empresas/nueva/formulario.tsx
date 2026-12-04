@@ -39,21 +39,20 @@ export function FormularioNuevaEmpresa() {
         <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Datos de la empresa</h2>
         <Campo etiqueta="Nombre comercial" name="nombre" defaultValue={estado?.valores?.nombre} required errores={e?.nombre} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo etiqueta="NIF / CIF" name="nif" defaultValue={estado?.valores?.nif} autoCapitalize="characters" />
+          <Campo etiqueta="NIF / CIF" name="nif" defaultValue={estado?.valores?.nif} autoCapitalize="characters" errores={estado?.errores?.nif} />
           <Campo
             etiqueta="Gremio"
             name="gremio" defaultValue={estado?.valores?.gremio}
             placeholder="Fontanería, electricidad…"
-            list="gremios"
-          />
+            list="gremios" errores={estado?.errores?.gremio} />
           <Campo etiqueta="Email de la empresa" name="email" defaultValue={estado?.valores?.email} type="email" errores={e?.email} />
-          <Campo etiqueta="Teléfono" name="telefono" defaultValue={estado?.valores?.telefono} type="tel" />
+          <Campo etiqueta="Teléfono" name="telefono" defaultValue={estado?.valores?.telefono} type="tel" errores={estado?.errores?.telefono} />
         </div>
-        <Campo etiqueta="Dirección" name="direccion" defaultValue={estado?.valores?.direccion} autoComplete="street-address" />
+        <Campo etiqueta="Dirección" name="direccion" defaultValue={estado?.valores?.direccion} autoComplete="street-address" errores={estado?.errores?.direccion} />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Campo etiqueta="Código postal" name="codigoPostal" defaultValue={estado?.valores?.codigoPostal} inputMode="numeric" />
-          <Campo etiqueta="Localidad" name="localidad" defaultValue={estado?.valores?.localidad} />
-          <Campo etiqueta="Provincia" name="provincia" defaultValue={estado?.valores?.provincia} />
+          <Campo etiqueta="Código postal" name="codigoPostal" defaultValue={estado?.valores?.codigoPostal} inputMode="numeric" errores={estado?.errores?.codigoPostal} />
+          <Campo etiqueta="Localidad" name="localidad" defaultValue={estado?.valores?.localidad} errores={estado?.errores?.localidad} />
+          <Campo etiqueta="Provincia" name="provincia" defaultValue={estado?.valores?.provincia} errores={estado?.errores?.provincia} />
         </div>
         <datalist id="gremios">
           {[

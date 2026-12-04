@@ -43,17 +43,17 @@ export function FormularioCliente({ cliente }: { cliente?: DatosCliente }) {
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Campo etiqueta="Teléfono" name="telefono" type="tel" autoComplete="off" defaultValue={v("telefono")} />
+          <Campo etiqueta="Teléfono" name="telefono" type="tel" autoComplete="off" defaultValue={v("telefono")} errores={e?.telefono} />
           <Campo etiqueta="Email" name="email" type="email" defaultValue={v("email")} errores={e?.email} />
-          <Campo etiqueta="NIF / CIF" name="nif" autoCapitalize="characters" defaultValue={v("nif")} />
+          <Campo etiqueta="NIF / CIF" name="nif" autoCapitalize="characters" defaultValue={v("nif")} errores={e?.nif} />
         </div>
-        <Campo etiqueta="Dirección" name="direccion" defaultValue={v("direccion")} />
+        <Campo etiqueta="Dirección" name="direccion" defaultValue={v("direccion")} errores={e?.direccion} />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Campo etiqueta="Código postal" name="codigoPostal" inputMode="numeric" defaultValue={v("codigoPostal")} />
-          <Campo etiqueta="Localidad" name="localidad" defaultValue={v("localidad")} />
-          <Campo etiqueta="Provincia" name="provincia" defaultValue={v("provincia")} />
+          <Campo etiqueta="Código postal" name="codigoPostal" inputMode="numeric" defaultValue={v("codigoPostal")} errores={e?.codigoPostal} />
+          <Campo etiqueta="Localidad" name="localidad" defaultValue={v("localidad")} errores={e?.localidad} />
+          <Campo etiqueta="Provincia" name="provincia" defaultValue={v("provincia")} errores={e?.provincia} />
         </div>
-        <AreaTexto etiqueta="Notas" name="notas" defaultValue={v("notas")} placeholder="Horario preferido, acceso, llaves…" />
+        <AreaTexto etiqueta="Notas" name="notas" defaultValue={v("notas")} placeholder="Horario preferido, acceso, llaves…" errores={e?.notas} />
       </Tarjeta>
       <div className="flex justify-end">
         <BotonEnviar>{cliente ? "Guardar cambios" : "Crear cliente"}</BotonEnviar>

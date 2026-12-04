@@ -48,6 +48,7 @@ export function PanelEstado({
           name="nota"
           rows={2}
           placeholder="Esperando al perito, falta material…"
+          errores={estado?.errores?.nota}
         />
         <BotonEnviar className="w-full">Guardar</BotonEnviar>
       </form>

@@ -19,7 +19,8 @@ const MINUTOS_BLOQUEO = 15;
 
 const esquemaLogin = z.object({
   email: z.email({ error: "Escribe un email válido." }),
-  password: z.string().min(1, { error: "Escribe tu contraseña." }),
+  // El máximo evita que alguien envíe textos enormes para forzar cálculos de cifrado costosos.
+  password: z.string().min(1, { error: "Escribe tu contraseña." }).max(200, { error: "Email o contraseña incorrectos." }),
 });
 
 export async function iniciarSesion(_: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
@@ -108,7 +109,7 @@ export async function salir() {
 
 const esquemaCambio = z
   .object({
-    actual: z.string().min(1, { error: "Escribe tu contraseña actual." }),
+    actual: z.string().min(1, { error: "Escribe tu contraseña actual." }).max(200),
     nueva: z.string().superRefine((valor, ctx) => {
       const error = validarPassword(valor);
       if (error) ctx.addIssue({ code: "custom", message: error });

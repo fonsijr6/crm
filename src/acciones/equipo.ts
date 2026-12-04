@@ -8,7 +8,8 @@ import { usuarios } from "@/db/schema";
 import type { Credenciales } from "@/acciones/admin";
 import { exigirPropietario } from "@/lib/dal";
 import { esDuplicado } from "@/lib/errores";
-import { conValores, limpiarEmail, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { conValores, texto, type EstadoFormulario } from "@/lib/formularios";
+import { campos, emailObligatorio, erroresDe, MAX, obligatorio, opcional, telefonoOpcional } from "@/lib/validaciones";
 import { cifrarPassword, generarPasswordTemporal } from "@/lib/password";
 import { cerrarTodasLasSesiones } from "@/lib/sesion";
 
@@ -29,8 +30,10 @@ async function empleadoDeEmpresa(usuarioId: string, empresaId: string) {
 // ---------------------------------------------------------------------------
 
 const esquemaEmpleado = z.object({
-  nombre: z.string().min(2, { error: "Escribe el nombre del empleado." }),
-  email: z.email({ error: "Escribe un email válido: lo usará para entrar." }),
+  nombre: obligatorio("Escribe el nombre del empleado."),
+  email: emailObligatorio("Escribe un email válido: lo usará para entrar."),
+  telefono: telefonoOpcional,
+  oficio: opcional(MAX.corto),
 });
 
 export async function crearEmpleado(_: EstadoEquipo, formData: FormData): Promise<EstadoEquipo> {
@@ -41,11 +44,8 @@ export async function crearEmpleado(_: EstadoEquipo, formData: FormData): Promis
 async function alta(formData: FormData): Promise<EstadoEquipo> {
   const responsable = await exigirPropietario();
 
-  const datos = esquemaEmpleado.safeParse({
-    nombre: texto(formData.get("nombre")),
-    email: limpiarEmail(formData.get("email")),
-  });
-  if (!datos.success) return { errores: z.flattenError(datos.error).fieldErrors };
+  const datos = esquemaEmpleado.safeParse(campos(formData, ["nombre", "email", "telefono", "oficio"]));
+  if (!datos.success) return { errores: erroresDe(datos.error) };
 
   const password = generarPasswordTemporal();
   try {
@@ -53,8 +53,8 @@ async function alta(formData: FormData): Promise<EstadoEquipo> {
       empresaId: responsable.empresaId,
       nombre: datos.data.nombre,
       email: datos.data.email,
-      telefono: textoOpcional(formData.get("telefono")),
-      oficio: textoOpcional(formData.get("oficio")),
+      telefono: datos.data.telefono,
+      oficio: datos.data.oficio,
       passwordHash: await cifrarPassword(password),
       rol: "empleado",
       debeCambiarPassword: true,

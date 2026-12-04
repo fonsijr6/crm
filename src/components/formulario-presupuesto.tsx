@@ -15,7 +15,8 @@ import {
 } from "@/lib/importes";
 import { BotonEnviar } from "./boton-enviar";
 import { IconoCerrar, IconoMas } from "./iconos";
-import { AreaTexto, Aviso, Campo, claseBotonSecundario, claseInput, Selector, Tarjeta } from "./ui";
+import { AreaTexto, Aviso, Campo, claseBotonSecundario, claseInput, Tarjeta } from "./ui";
+import { SelectorCliente } from "./selector-cliente";
 
 const NUEVO = "nuevo";
 
@@ -68,6 +69,7 @@ export function FormularioPresupuesto({
   const [clienteId, setClienteId] = useState(
     presupuesto?.clienteId ?? clienteInicialId ?? (clientes.length === 0 ? NUEVO : ""),
   );
+  const [nombreNuevo, setNombreNuevo] = useState("");
   // Las líneas viven en el estado (no en campos sueltos), así que no se pierden si el servidor devuelve un error.
   const [lineas, setLineas] = useState<LineaFormulario[]>(() => presupuesto?.lineas ?? [lineaVacia()]);
 
@@ -138,25 +140,22 @@ export function FormularioPresupuesto({
           </p>
         ) : (
           <>
-            <Selector
-              etiqueta="Cliente"
-              name="clienteId"
-              value={clienteId}
-              onChange={(ev) => setClienteId(ev.target.value)}
-              required
-              vacio="Elige un cliente…"
+            <SelectorCliente
+              clientes={clientes}
+              valor={clienteId}
+              alCambiar={(id, nombre) => {
+                setClienteId(id);
+                if (nombre) setNombreNuevo(nombre);
+              }}
               errores={e?.clienteId}
-              opciones={[
-                { valor: NUEVO, texto: "+ Nuevo cliente" },
-                ...clientes.map((c) => ({ valor: c.id, texto: c.telefono ? `${c.nombre} · ${c.telefono}` : c.nombre })),
-              ]}
             />
             {clienteId === NUEVO && (
               <div className="grid gap-4 rounded-lg bg-zinc-50 p-4 sm:grid-cols-2">
                 <Campo
                   etiqueta="Nombre del cliente"
                   name="nuevoClienteNombre"
-                  defaultValue={v("nuevoClienteNombre")}
+                  key={nombreNuevo}
+                  defaultValue={v("nuevoClienteNombre") || nombreNuevo}
                   required
                   errores={e?.nuevoClienteNombre}
                 />
@@ -166,8 +165,7 @@ export function FormularioPresupuesto({
                   type="tel"
                   inputMode="tel"
                   defaultValue={v("nuevoClienteTelefono")}
-                  ayuda="Para enviarle el presupuesto por WhatsApp."
-                />
+                  ayuda="Para enviarle el presupuesto por WhatsApp." errores={e?.nuevoClienteTelefono} />
               </div>
             )}
           </>
@@ -323,8 +321,7 @@ export function FormularioPresupuesto({
           name="notas"
           rows={4}
           placeholder="Plazo de ejecución, forma de pago, qué no incluye…"
-          defaultValue={v("notas", presupuesto?.notas)}
-        />
+          defaultValue={v("notas", presupuesto?.notas)} errores={e?.notas} />
       </Tarjeta>
 
       <div className="flex justify-end">

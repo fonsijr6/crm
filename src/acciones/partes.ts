@@ -13,6 +13,7 @@ import { ESTADOS_ABIERTOS, type Estado } from "@/lib/etiquetas";
 import { desdeInputFecha } from "@/lib/fechas";
 import { conValores, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
 import { leerFirma } from "@/lib/firma";
+import { MAX } from "@/lib/validaciones";
 import { parteAccesible, trabajoAccesible } from "@/lib/pertenencia";
 
 const MAX_FOTO = 4 * 1024 * 1024; // 4 MB (en el móvil se reducen a ~300 KB antes de subir)
@@ -88,6 +89,14 @@ async function guardar(formData: FormData): Promise<EstadoFormulario> {
   if (!inicio) errores.inicio = ["Indica la hora de llegada."];
   if (finTexto && !fin) errores.fin = ["La hora de salida no es válida."];
   if (inicio && fin && fin < inicio) errores.fin = ["La salida no puede ser anterior a la llegada."];
+  if (inicio && inicio.getTime() > Date.now() + 24 * 3_600_000) errores.inicio = ["La llegada no puede ser en días futuros."];
+  if (inicio && fin && fin.getTime() - inicio.getTime() > 24 * 3_600_000) {
+    errores.fin = ["Un parte no puede durar más de 24 horas. Haz un parte por cada visita."];
+  }
+  if (trabajoRealizado && trabajoRealizado.length > MAX.texto) {
+    errores.trabajoRealizado = [`Es demasiado largo (máximo ${MAX.texto} caracteres).`];
+  }
+  if (materiales && materiales.length > MAX.texto) errores.materiales = [`Es demasiado largo (máximo ${MAX.texto} caracteres).`];
 
   let firma: Uint8Array | null = null;
   let firmadoPor: string | null = null;
@@ -95,6 +104,7 @@ async function guardar(formData: FormData): Promise<EstadoFormulario> {
     if (!trabajoRealizado) errores.trabajoRealizado = ["Describe el trabajo realizado antes de firmar."];
     firmadoPor = textoOpcional(formData.get("firmadoPor"));
     if (!firmadoPor || firmadoPor.length < 2) errores.firmadoPor = ["Escribe el nombre de quien firma."];
+    else if (firmadoPor.length > MAX.nombre) errores.firmadoPor = ["El nombre es demasiado largo."];
     firma = leerFirma(texto(formData.get("firma")));
     if (!firma) errores.firma = ["Falta la firma del cliente."];
   }

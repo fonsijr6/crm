@@ -8,7 +8,19 @@ import { db } from "@/db";
 import { empresas, usuarios } from "@/db/schema";
 import { exigirSuperadmin } from "@/lib/dal";
 import { esDuplicado } from "@/lib/errores";
-import { conValores, limpiarEmail, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { conValores, type EstadoFormulario } from "@/lib/formularios";
+import {
+  campos,
+  codigoPostalOpcional,
+  emailObligatorio,
+  emailOpcional,
+  erroresDe,
+  MAX,
+  nifOpcional,
+  obligatorio,
+  opcional,
+  telefonoOpcional,
+} from "@/lib/validaciones";
 import { cifrarPassword, generarPasswordTemporal } from "@/lib/password";
 import { cerrarTodasLasSesiones } from "@/lib/sesion";
 
@@ -20,11 +32,31 @@ export type Credenciales = { nombre: string; email: string; password: string };
 // ---------------------------------------------------------------------------
 
 const esquemaEmpresa = z.object({
-  nombre: z.string().min(2, { error: "Escribe el nombre de la empresa." }),
-  propietarioNombre: z.string().min(2, { error: "Escribe el nombre del responsable." }),
-  propietarioEmail: z.email({ error: "Escribe un email válido." }),
-  email: z.email({ error: "Escribe un email válido." }).nullable(),
+  nombre: obligatorio("Escribe el nombre de la empresa."),
+  propietarioNombre: obligatorio("Escribe el nombre del responsable."),
+  propietarioEmail: emailObligatorio(),
+  email: emailOpcional,
+  nif: nifOpcional,
+  gremio: opcional(MAX.corto),
+  telefono: telefonoOpcional,
+  direccion: opcional(MAX.direccion),
+  codigoPostal: codigoPostalOpcional,
+  localidad: opcional(MAX.localidad),
+  provincia: opcional(MAX.localidad),
 });
+const CAMPOS_EMPRESA = [
+  "nombre",
+  "propietarioNombre",
+  "propietarioEmail",
+  "email",
+  "nif",
+  "gremio",
+  "telefono",
+  "direccion",
+  "codigoPostal",
+  "localidad",
+  "provincia",
+] as const;
 
 export type EstadoAltaEmpresa =
   | (NonNullable<EstadoFormulario> & {
@@ -43,14 +75,9 @@ export async function crearEmpresa(
 async function alta(formData: FormData): Promise<EstadoAltaEmpresa> {
   await exigirSuperadmin();
 
-  const emailEmpresa = limpiarEmail(formData.get("email"));
-  const datos = esquemaEmpresa.safeParse({
-    nombre: String(formData.get("nombre") ?? "").trim(),
-    propietarioNombre: String(formData.get("propietarioNombre") ?? "").trim(),
-    propietarioEmail: limpiarEmail(formData.get("propietarioEmail")),
-    email: emailEmpresa === "" ? null : emailEmpresa,
-  });
-  if (!datos.success) return { errores: z.flattenError(datos.error).fieldErrors };
+  const datos = esquemaEmpresa.safeParse(campos(formData, CAMPOS_EMPRESA));
+  if (!datos.success) return { errores: erroresDe(datos.error) };
+  const d = datos.data;
 
   const empresaId = randomUUID();
   const password = generarPasswordTemporal();
@@ -60,15 +87,15 @@ async function alta(formData: FormData): Promise<EstadoAltaEmpresa> {
     await db.batch([
       db.insert(empresas).values({
         id: empresaId,
-        nombre: datos.data.nombre,
-        nif: textoOpcional(formData.get("nif"))?.toUpperCase() ?? null,
-        gremio: textoOpcional(formData.get("gremio")),
-        email: datos.data.email,
-        telefono: textoOpcional(formData.get("telefono")),
-        direccion: textoOpcional(formData.get("direccion")),
-        codigoPostal: textoOpcional(formData.get("codigoPostal")),
-        localidad: textoOpcional(formData.get("localidad")),
-        provincia: textoOpcional(formData.get("provincia")),
+        nombre: d.nombre,
+        nif: d.nif,
+        gremio: d.gremio,
+        email: d.email,
+        telefono: d.telefono,
+        direccion: d.direccion,
+        codigoPostal: d.codigoPostal,
+        localidad: d.localidad,
+        provincia: d.provincia,
       }),
       db.insert(usuarios).values({
         empresaId,

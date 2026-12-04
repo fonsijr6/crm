@@ -119,3 +119,10 @@ export const IconoMensaje = (p: PropsIcono) => (
     <path d="M8.5 9h7M8.5 12h4.5" />
   </Icono>
 );
+
+export const IconoCorreo = (p: PropsIcono) => (
+  <Icono {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+  </Icono>
+);

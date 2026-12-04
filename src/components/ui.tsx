@@ -1,6 +1,17 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { IconoMas, IconoVolver } from "./iconos";
+import { MAX } from "@/lib/validaciones";
+
+/** Límites y teclado por defecto según el tipo de campo (se pueden cambiar con props). */
+function porDefecto(type: string | undefined, name: string): ComponentProps<"input"> {
+  if (type === "tel") return { maxLength: MAX.telefono + 10, inputMode: "tel", autoComplete: "off" };
+  if (type === "email") return { maxLength: MAX.email, autoComplete: "off", spellCheck: false };
+  if (name === "nif" || name.endsWith("Nif")) return { maxLength: MAX.nif + 4, autoCapitalize: "characters", spellCheck: false };
+  if (name === "codigoPostal") return { maxLength: MAX.codigoPostal, inputMode: "numeric", pattern: "[0-9]{5}" };
+  if (!type || type === "text" || type === "search") return { maxLength: MAX.direccion };
+  return {};
+}
 
 export const claseInput =
   "block w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-500 shadow-sm outline-none transition focus:border-marca-600 focus:ring-2 focus:ring-marca-600/20 disabled:bg-zinc-100";
@@ -31,6 +42,7 @@ export function Campo({ etiqueta, errores, ayuda, id, name, ...props }: CampoPro
         className={claseInput}
         aria-invalid={hayError || undefined}
         aria-describedby={hayError ? `${idCampo}-error` : undefined}
+        {...porDefecto(props.type, name)}
         {...props}
       />
       {ayuda && !hayError && <p className="text-xs text-zinc-500">{ayuda}</p>}
@@ -103,7 +115,15 @@ export function AreaTexto({ etiqueta, name, errores, id, ...props }: AreaTextoPr
   return (
     <div className="space-y-1.5">
       <EtiquetaCampo htmlFor={idCampo} texto={etiqueta} obligatorio={props.required} />
-      <textarea id={idCampo} name={name} rows={3} className={claseInput} {...props} />
+      <textarea
+        id={idCampo}
+        name={name}
+        rows={3}
+        maxLength={name === "notas" || name === "nota" ? MAX.nota : MAX.texto}
+        className={claseInput}
+        aria-invalid={errores?.length ? true : undefined}
+        {...props}
+      />
       <ErrorCampo id={idCampo} errores={errores} />
     </div>
   );

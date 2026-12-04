@@ -7,6 +7,7 @@ import { clientes, trabajos } from "@/db/schema";
 import { exigirPropietario } from "@/lib/dal";
 import { nombreTipoCliente } from "@/lib/etiquetas";
 import { patronBusqueda } from "@/lib/formularios";
+import { leerPagina, Paginacion, POR_PAGINA, url } from "@/components/paginacion";
 import { Cargando, claseBotonSecundario, claseInput, EnlaceBoton, Encabezado, Tarjeta } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Clientes" };
@@ -31,8 +32,22 @@ async function Listado({ searchParams }: { searchParams: Busqueda }) {
   const parametros = await searchParams;
   const busqueda = typeof parametros.q === "string" ? parametros.q.trim().slice(0, 100) : "";
   const patron = patronBusqueda(busqueda);
+  const pagina = leerPagina(parametros.p);
+  const filtro = and(
+    eq(clientes.empresaId, usuario.empresaId),
+    busqueda
+      ? or(
+          ilike(clientes.nombre, patron),
+          ilike(clientes.telefono, patron),
+          ilike(clientes.email, patron),
+          ilike(clientes.nif, patron),
+          ilike(clientes.localidad, patron),
+        )
+      : undefined,
+  );
 
-  const lista = await db
+  const [lista, [{ total }]] = await Promise.all([
+    db
     .select({
       id: clientes.id,
       nombre: clientes.nombre,
@@ -43,23 +58,13 @@ async function Listado({ searchParams }: { searchParams: Busqueda }) {
     })
     .from(clientes)
     .leftJoin(trabajos, eq(trabajos.clienteId, clientes.id))
-    .where(
-      and(
-        eq(clientes.empresaId, usuario.empresaId),
-        busqueda
-          ? or(
-              ilike(clientes.nombre, patron),
-              ilike(clientes.telefono, patron),
-              ilike(clientes.email, patron),
-              ilike(clientes.nif, patron),
-              ilike(clientes.localidad, patron),
-            )
-          : undefined,
-      ),
-    )
+    .where(filtro)
     .groupBy(clientes.id)
-    .orderBy(asc(clientes.nombre))
-    .limit(200);
+    .orderBy(asc(clientes.nombre), asc(clientes.id))
+    .limit(POR_PAGINA)
+    .offset((pagina - 1) * POR_PAGINA),
+    db.select({ total: count() }).from(clientes).where(filtro),
+  ]);
 
   return (
     <div className="space-y-4">
@@ -68,6 +73,7 @@ async function Listado({ searchParams }: { searchParams: Busqueda }) {
           type="search"
           name="q"
           defaultValue={busqueda}
+          maxLength={100}
           placeholder="Buscar por nombre, teléfono, email, NIF o localidad…"
           aria-label="Buscar clientes"
           className={claseInput}
@@ -105,6 +111,7 @@ async function Listado({ searchParams }: { searchParams: Busqueda }) {
           ))}
         </ul>
       )}
+      <Paginacion pagina={pagina} total={total} enlace={(p) => url("/panel/clientes", { q: busqueda, p })} />
     </div>
   );
 }

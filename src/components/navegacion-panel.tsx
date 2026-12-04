@@ -19,7 +19,11 @@ export function BarraNavegacion({ ruta, enlaces }: { ruta: string | null; enlace
     <nav aria-label="Secciones" className="print:hidden min-h-12">
       <ul className="flex gap-1 overflow-x-auto px-2 [mask-image:linear-gradient(to_right,black_82%,transparent)] [scrollbar-width:none] lg:[mask-image:none]">
         {enlaces.map((e) => {
-          const activo = ruta !== null && (e.href === "/panel" ? ruta === "/panel" : ruta.startsWith(e.href));
+          const activo =
+            ruta !== null &&
+            (e.href === "/panel"
+              ? ruta === "/panel"
+              : [e.href, ...(e.tambien ?? [])].some((r) => ruta.startsWith(r)));
           return (
             <li key={e.href} className="last:pr-8 lg:last:pr-0">
               <Link

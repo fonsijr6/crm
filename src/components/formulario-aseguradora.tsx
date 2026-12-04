@@ -27,19 +27,18 @@ export function FormularioAseguradora({ aseguradora }: { aseguradora?: DatosAseg
       <Tarjeta className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo etiqueta="Nombre" name="nombre" defaultValue={v("nombre")} required errores={e?.nombre} />
-          <Campo etiqueta="NIF / CIF" name="nif" autoCapitalize="characters" defaultValue={v("nif")} />
+          <Campo etiqueta="NIF / CIF" name="nif" autoCapitalize="characters" defaultValue={v("nif")} errores={e?.nif} />
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Campo etiqueta="Persona de contacto" name="personaContacto" defaultValue={v("personaContacto")} />
-          <Campo etiqueta="Teléfono" name="telefono" type="tel" defaultValue={v("telefono")} />
+          <Campo etiqueta="Persona de contacto" name="personaContacto" defaultValue={v("personaContacto")} errores={e?.personaContacto} />
+          <Campo etiqueta="Teléfono" name="telefono" type="tel" defaultValue={v("telefono")} errores={e?.telefono} />
           <Campo etiqueta="Email" name="email" type="email" defaultValue={v("email")} errores={e?.email} />
         </div>
         <AreaTexto
           etiqueta="Notas"
           name="notas"
           defaultValue={v("notas")}
-          placeholder="Cómo envían los encargos, plazos de pago, portal web…"
-        />
+          placeholder="Cómo envían los encargos, plazos de pago, portal web…" errores={e?.notas} />
       </Tarjeta>
       <div className="flex justify-end">
         <BotonEnviar>{aseguradora ? "Guardar cambios" : "Crear aseguradora"}</BotonEnviar>

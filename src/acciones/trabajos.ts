@@ -11,7 +11,17 @@ import { esPropietario, exigirPropietario, exigirUsuarioEmpresa } from "@/lib/da
 import { esDuplicado } from "@/lib/errores";
 import { ESTADOS, ESTADOS_TECNICO, nombreEstado, PRIORIDADES, type Estado } from "@/lib/etiquetas";
 import { desdeInputFecha, verCita } from "@/lib/fechas";
-import { conValores, limpiarEmail, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { conValores, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import {
+  campos,
+  codigoPostalOpcional,
+  emailOpcional,
+  erroresDe,
+  MAX,
+  obligatorio,
+  opcional,
+  telefonoOpcional,
+} from "@/lib/validaciones";
 import {
   aseguradoraDeEmpresa,
   clienteDeEmpresa,
@@ -21,16 +31,46 @@ import {
 
 const NUEVO = "nuevo"; // valor del desplegable para "crear uno nuevo"
 
+const CAMPOS_TRABAJO = [
+  "titulo",
+  "descripcion",
+  "origen",
+  "prioridad",
+  "clienteId",
+  "nuevoClienteNombre",
+  "nuevoClienteTelefono",
+  "nuevoClienteEmail",
+  "direccion",
+  "codigoPostal",
+  "localidad",
+  "aseguradoraId",
+  "nuevaAseguradoraNombre",
+  "numeroSiniestro",
+  "numeroPoliza",
+  "perito",
+  "telefonoPerito",
+  "fechaCita",
+] as const;
+
 const esquemaTrabajo = z
   .object({
-    titulo: z.string().min(3, { error: "Describe brevemente el trabajo (p. ej. «Fuga en baño»)." }),
+    titulo: obligatorio("Describe brevemente el trabajo (p. ej. «Fuga en baño»).", MAX.titulo, 3),
+    descripcion: opcional(MAX.texto),
     origen: z.enum(["aseguradora", "particular"]),
-    prioridad: z.enum(PRIORIDADES),
+    prioridad: z.enum(PRIORIDADES, { error: "Elige una prioridad." }),
     clienteId: z.string().min(1, { error: "Elige un cliente o crea uno nuevo." }),
-    nuevoClienteNombre: z.string(),
-    nuevoClienteEmail: z.union([z.literal(""), z.email({ error: "El email no es válido." })]),
+    nuevoClienteNombre: z.string().max(MAX.nombre, { error: "El nombre es demasiado largo." }),
+    nuevoClienteTelefono: telefonoOpcional,
+    nuevoClienteEmail: emailOpcional,
+    direccion: opcional(MAX.direccion),
+    codigoPostal: codigoPostalOpcional,
+    localidad: opcional(MAX.localidad),
     aseguradoraId: z.string(),
-    nuevaAseguradoraNombre: z.string(),
+    nuevaAseguradoraNombre: z.string().max(MAX.nombre, { error: "El nombre es demasiado largo." }),
+    numeroSiniestro: opcional(MAX.corto),
+    numeroPoliza: opcional(MAX.corto),
+    perito: opcional(MAX.nombre),
+    telefonoPerito: telefonoOpcional,
     fechaCita: z.string(),
   })
   .refine((d) => d.clienteId !== NUEVO || d.nuevoClienteNombre.length >= 2, {
@@ -56,18 +96,18 @@ async function guardar(trabajoId: string | null, formData: FormData): Promise<Es
   const usuario = await exigirPropietario();
   const { empresaId } = usuario;
 
+  const leidos = campos(formData, CAMPOS_TRABAJO);
+  const esSiniestro = leidos.origen === "aseguradora";
   const datos = esquemaTrabajo.safeParse({
-    titulo: texto(formData.get("titulo")),
-    origen: texto(formData.get("origen")) || "particular",
-    prioridad: texto(formData.get("prioridad")) || "normal",
-    clienteId: texto(formData.get("clienteId")),
-    nuevoClienteNombre: texto(formData.get("nuevoClienteNombre")),
-    nuevoClienteEmail: limpiarEmail(formData.get("nuevoClienteEmail")),
-    aseguradoraId: texto(formData.get("aseguradoraId")),
-    nuevaAseguradoraNombre: texto(formData.get("nuevaAseguradoraNombre")),
-    fechaCita: texto(formData.get("fechaCita")),
+    ...leidos,
+    origen: leidos.origen || "particular",
+    prioridad: leidos.prioridad || "normal",
+    // Los datos del siniestro solo cuentan en los siniestros (en un particular ni se validan).
+    ...(esSiniestro ? {} : { numeroSiniestro: "", numeroPoliza: "", perito: "", telefonoPerito: "" }),
+    // Los datos del cliente nuevo solo cuentan si se crea uno.
+    ...(leidos.clienteId === NUEVO ? {} : { nuevoClienteNombre: "", nuevoClienteTelefono: "", nuevoClienteEmail: "" }),
   });
-  if (!datos.success) return { errores: z.flattenError(datos.error).fieldErrors };
+  if (!datos.success) return { errores: erroresDe(datos.error) };
   const d = datos.data;
 
   // --- Trabajo existente (si es edición) ---------------------------------------
@@ -75,9 +115,7 @@ async function guardar(trabajoId: string | null, formData: FormData): Promise<Es
   if (trabajoId && !actual) return { mensaje: "Trabajo no encontrado." };
 
   // --- Cliente: existente de esta empresa o uno nuevo ------------------------
-  const direccion = textoOpcional(formData.get("direccion"));
-  const codigoPostal = textoOpcional(formData.get("codigoPostal"));
-  const localidad = textoOpcional(formData.get("localidad"));
+  const { direccion, codigoPostal, localidad } = d;
 
   let clienteId: string;
   let nuevoCliente: typeof clientes.$inferInsert | null = null;
@@ -87,8 +125,8 @@ async function guardar(trabajoId: string | null, formData: FormData): Promise<Es
       id: clienteId,
       empresaId,
       nombre: d.nuevoClienteNombre,
-      telefono: textoOpcional(formData.get("nuevoClienteTelefono")),
-      email: d.nuevoClienteEmail || null,
+      telefono: d.nuevoClienteTelefono,
+      email: d.nuevoClienteEmail,
       // La dirección del trabajo suele ser la del cliente: la copiamos.
       direccion,
       codigoPostal,
@@ -123,10 +161,9 @@ async function guardar(trabajoId: string | null, formData: FormData): Promise<Es
     tecnicoId = tecnico.id;
   }
 
-  const esSiniestro = d.origen === "aseguradora";
   const valores = {
     titulo: d.titulo,
-    descripcion: textoOpcional(formData.get("descripcion")),
+    descripcion: d.descripcion,
     origen: d.origen,
     prioridad: d.prioridad,
     clienteId,
@@ -134,10 +171,10 @@ async function guardar(trabajoId: string | null, formData: FormData): Promise<Es
     codigoPostal,
     localidad,
     aseguradoraId,
-    numeroSiniestro: esSiniestro ? textoOpcional(formData.get("numeroSiniestro")) : null,
-    numeroPoliza: esSiniestro ? textoOpcional(formData.get("numeroPoliza")) : null,
-    perito: esSiniestro ? textoOpcional(formData.get("perito")) : null,
-    telefonoPerito: esSiniestro ? textoOpcional(formData.get("telefonoPerito")) : null,
+    numeroSiniestro: d.numeroSiniestro,
+    numeroPoliza: d.numeroPoliza,
+    perito: d.perito,
+    telefonoPerito: d.telefonoPerito,
     tecnicoId,
     fechaCita: desdeInputFecha(d.fechaCita),
   };
@@ -220,6 +257,7 @@ export async function cambiarEstado(_: EstadoFormulario, formData: FormData): Pr
   const estado = z.enum(ESTADOS).safeParse(texto(formData.get("estado")));
   if (!estado.success) return { errores: { estado: ["Elige un estado."] } };
   const nota = textoOpcional(formData.get("nota"));
+  if (nota && nota.length > MAX.nota) return { errores: { nota: [`La nota es demasiado larga (máximo ${MAX.nota} caracteres).`] } };
 
   if (!esPropietario(usuario) && estado.data !== actual.estado && !ESTADOS_TECNICO.includes(estado.data)) {
     return { errores: { estado: ["Ese estado solo lo puede poner el responsable."] } };

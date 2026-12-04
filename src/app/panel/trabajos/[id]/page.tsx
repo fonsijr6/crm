@@ -22,6 +22,9 @@ import { AvisarCliente } from "@/components/avisos";
 import { avisosDisponibles, nombreAviso, telefonoWhatsApp } from "@/lib/avisos";
 import { listarPresupuestos } from "@/lib/consultas-presupuestos";
 import { verEuros, verNumeroPresupuesto } from "@/lib/importes";
+import { cobrosDelTrabajo, totalPresupuestosAceptados } from "@/lib/consultas-cobros";
+import { ESTADOS_POR_COBRAR, pendienteDe } from "@/lib/cobros";
+import { PanelCobro } from "@/components/cobro";
 
 export const metadata: Metadata = { title: "Trabajo" };
 
@@ -65,7 +68,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const propietario = esPropietario(usuario);
   if (!propietario && t.tecnicoId !== usuario.id) notFound();
 
-  const [historial, tecnicos, partes, fotos, [valoracion]] = await Promise.all([
+  const [historial, tecnicos, partes, fotos, [valoracion], cobros, sugerido] = await Promise.all([
     db
       .select({
         id: eventosTrabajo.id,
@@ -118,7 +121,14 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       })
       .from(valoraciones)
       .where(eq(valoraciones.trabajoId, t.id)),
+    // Los cobros solo los lleva el responsable.
+    propietario ? cobrosDelTrabajo(t.id, usuario.empresaId) : Promise.resolve([]),
+    propietario ? totalPresupuestosAceptados(t.id, usuario.empresaId) : Promise.resolve(null),
   ]);
+  const pendiente = pendienteDe(
+    t.importeCentimos,
+    cobros.reduce((s, c) => s + c.importeCentimos, 0),
+  );
   const abierto = ESTADOS_ABIERTOS.includes(t.estado);
 
   const direccionCompleta = [t.direccion, [t.codigoPostal, t.localidad].filter(Boolean).join(" ")]
@@ -130,7 +140,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       trabajoId={t.id}
       clienteId={cliente.id}
       telefono={telefonoWhatsApp(cliente.telefono)}
-      disponibles={avisosDisponibles(t.estado, t.fechaCita?.toISOString() ?? null)}
+      disponibles={avisosDisponibles(
+        t.estado,
+        t.fechaCita?.toISOString() ?? null,
+        propietario && t.origen === "particular" && ESTADOS_POR_COBRAR.includes(t.estado) && !!pendiente,
+      )}
       datos={{
         cliente: cliente.nombre,
         empresa: usuario.empresaNombre ?? "",
@@ -139,6 +153,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         fechaCita: t.fechaCita?.toISOString() ?? null,
         direccion: direccionCompleta || null,
         tecnico: fila.tecnicoNombre,
+        pendienteCentimos: pendiente,
       }}
       ultimo={
         ultimoAviso?.aviso
@@ -331,6 +346,15 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             estadoActual={t.estado}
             permitidos={propietario ? [...ESTADOS] : ESTADOS_TECNICO}
           />
+          {propietario && (
+            <PanelCobro
+              trabajoId={t.id}
+              importeCentimos={t.importeCentimos}
+              cobros={cobros}
+              sugerido={sugerido}
+              cancelado={t.estado === "cancelado"}
+            />
+          )}
           <div className="hidden lg:block">
             {avisos}
           </div>

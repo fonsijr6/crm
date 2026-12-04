@@ -57,6 +57,7 @@ async function Valoraciones() {
   return (
     <div className="space-y-6">
       <Encabezado
+        volver={propietario ? { href: "/panel/equipo", texto: "Equipo" } : undefined}
         titulo={propietario ? "Valoraciones de clientes" : "Mis valoraciones"}
         subtitulo={
           resumen.total === 0 ? (

@@ -34,7 +34,8 @@ async function Listado() {
       personaContacto: aseguradoras.personaContacto,
       total: sql<number>`count(${trabajos.id})`.mapWith(Number),
       abiertos: sql<number>`count(${trabajos.id}) filter (where ${inArray(trabajos.estado, ESTADOS_ABIERTOS)})`.mapWith(Number),
-      pendientesCobro: sql<number>`count(${trabajos.id}) filter (where ${trabajos.estado} = 'facturado')`.mapWith(Number),
+      // Terminados y aún sin cobrar (los mismos que salen en «Cobros»).
+      pendientesCobro: sql<number>`count(${trabajos.id}) filter (where ${trabajos.estado} in ('finalizado', 'facturado'))`.mapWith(Number),
     })
     .from(aseguradoras)
     .leftJoin(trabajos, eq(trabajos.aseguradoraId, aseguradoras.id))

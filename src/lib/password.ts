@@ -55,6 +55,7 @@ export function generarPasswordTemporal(longitud = 12): string {
 /** Reglas mínimas de contraseña (también se usan en el script de superadmin). */
 export function validarPassword(password: string): string | null {
   if (password.length < 10) return "Debe tener al menos 10 caracteres.";
+  if (password.length > 128) return "Es demasiado larga (máximo 128 caracteres).";
   if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password))
     return "Debe incluir letras y números.";
   return null;

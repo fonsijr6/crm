@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plumiks
 
-## Getting Started
+CRM para autónomos y pymes de oficios: trabajos y siniestros, partes firmados, presupuestos, avisos por WhatsApp, cobros y valoraciones. Next.js + PostgreSQL (Neon) + Drizzle, desplegado en Vercel.
 
-First, run the development server:
+## Puesta en marcha
 
 ```bash
+npm install
+npm run db:migrate        # aplica las migraciones de drizzle/
+npm run crear-superadmin  # crea tu usuario de administración
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Variables de entorno (`.env.local` y Vercel)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Obligatoria | Para qué |
+| --- | --- | --- |
+| `DATABASE_URL` | Sí | Conexión a PostgreSQL (Neon). |
+| `BLOB_READ_WRITE_TOKEN` o `BLOB_STORE_ID` | Sí, para fotos y firmas | Almacén privado de Vercel Blob. |
+| `RESEND_API_KEY` | No | Envío de presupuestos por email con el PDF adjunto ([Resend](https://resend.com)). |
+| `CORREO_REMITENTE` | No (con la anterior) | Dirección del dominio verificado en Resend, p. ej. `avisos@tudominio.es`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Sin `RESEND_API_KEY`, el botón de email abre el correo del propio autónomo con el mensaje ya escrito.
 
-## Learn More
+### Configurar el email (una vez)
 
-To learn more about Next.js, take a look at the following resources:
+1. Crea una cuenta en Resend y añade tu dominio (Domains → Add domain).
+2. Copia los registros DNS que te da (SPF, DKIM) en el DNS del dominio (en Vercel: Domains → tu dominio → DNS Records) y espera a que Resend lo marque como verificado.
+3. Crea una API key con permiso de envío y añade en Vercel `RESEND_API_KEY` y `CORREO_REMITENTE`. Vuelve a desplegar.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Los correos salen con el nombre de cada empresa como remitente y las respuestas del cliente le llegan al email de la empresa.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Comandos
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run db:generate`: genera una migración tras cambiar `src/db/schema.ts`.
+- `npm run db:studio`: explora la base de datos.
+- `npm run lint` / `npm run build`: comprobaciones antes de subir.

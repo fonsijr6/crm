@@ -59,7 +59,10 @@ export const prioridadTrabajo = pgEnum("prioridad_trabajo", ["baja", "normal", "
 export const tipoAdjunto = pgEnum("tipo_adjunto", ["foto_antes", "foto_despues", "foto", "documento"]);
 
 /** Avisos al cliente por WhatsApp que se anotan en el historial del trabajo. */
-export const tipoAviso = pgEnum("tipo_aviso", ["cita", "recordatorio", "camino", "terminado", "libre"]);
+export const tipoAviso = pgEnum("tipo_aviso", ["cita", "recordatorio", "camino", "terminado", "libre", "cobro"]);
+
+/** Cómo pagó el cliente (o la aseguradora). */
+export const metodoCobro = pgEnum("metodo_cobro", ["efectivo", "bizum", "transferencia", "tarjeta", "otro"]);
 
 // ---------------------------------------------------------------------------
 // Empresas (cada pyme o autónomo que tú das de alta)
@@ -227,6 +230,9 @@ export const trabajos = pgTable(
     fechaCita: timestamp("fecha_cita", { withTimezone: true }),
     fechaFinalizacion: timestamp("fecha_finalizacion", { withTimezone: true }),
 
+    /** Importe total a cobrar, IVA incluido, en céntimos. Vacío = aún sin decidir. */
+    importeCentimos: integer("importe_centimos"),
+
     creadoPor: uuid("creado_por").references(() => usuarios.id, { onDelete: "set null" }),
     ...fechas,
   },
@@ -235,6 +241,7 @@ export const trabajos = pgTable(
     index("trabajos_empresa_estado_idx").on(t.empresaId, t.estado),
     index("trabajos_tecnico_cita_idx").on(t.tecnicoId, t.fechaCita),
     index("trabajos_cliente_idx").on(t.clienteId),
+    check("trabajos_importe_positivo", sql`${t.importeCentimos} is null or ${t.importeCentimos} >= 0`),
   ],
 );
 
@@ -454,5 +461,34 @@ export const lineasPresupuesto = pgTable(
   (t) => [
     index("lineas_presupuesto_idx").on(t.presupuestoId, t.orden),
     check("lineas_iva_valido", ivaValido(t.ivaPorcentaje)),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Cobros (pagos recibidos de cada trabajo: anticipos, pagos parciales o el total)
+// ---------------------------------------------------------------------------
+
+export const cobros = pgTable(
+  "cobros",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    trabajoId: uuid("trabajo_id")
+      .notNull()
+      .references(() => trabajos.id, { onDelete: "cascade" }),
+    importeCentimos: integer("importe_centimos").notNull(),
+    /** Día en que se cobró (hora de Madrid). */
+    fecha: date("fecha", { mode: "string" }).notNull(),
+    metodo: metodoCobro("metodo").notNull(),
+    nota: text("nota"),
+    registradoPor: uuid("registrado_por").references(() => usuarios.id, { onDelete: "set null" }),
+    creadoEn: fechas.creadoEn,
+  },
+  (t) => [
+    index("cobros_trabajo_idx").on(t.trabajoId),
+    index("cobros_empresa_fecha_idx").on(t.empresaId, t.fecha),
+    check("cobros_importe_positivo", sql`${t.importeCentimos} > 0`),
   ],
 );

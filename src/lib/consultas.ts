@@ -3,7 +3,7 @@
  * usuario conectado (sacado de su sesión, nunca del formulario o la URL).
  */
 import "server-only";
-import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { aseguradoras, clientes, eventosTrabajo, trabajos, usuarios } from "@/db/schema";
@@ -28,27 +28,30 @@ export function esFiltro(valor: unknown): valor is FiltroTrabajos {
   return typeof valor === "string" && valor in FILTROS_TRABAJOS;
 }
 
-export async function listarTrabajos(
-  empresaId: string,
-  opciones: {
-    filtro?: FiltroTrabajos;
-    busqueda?: string;
-    clienteId?: string;
-    aseguradoraId?: string;
-    /** Solo los trabajos de este técnico (vista de un empleado). */
-    tecnicoId?: string;
-    /** Solo los que tienen cita hoy (hora de Madrid). */
-    soloHoy?: boolean;
-    limite?: number;
-  } = {},
-) {
+type OpcionesTrabajos = {
+  filtro?: FiltroTrabajos;
+  busqueda?: string;
+  clienteId?: string;
+  aseguradoraId?: string;
+  /** Solo los trabajos de este técnico; "sin" = los que no tienen técnico. */
+  tecnicoId?: string;
+  /** Solo los que tienen cita hoy (hora de Madrid). */
+  soloHoy?: boolean;
+  limite?: number;
+  /** Saltar los primeros (para paginar). */
+  desde?: number;
+};
+
+/** Condiciones comunes del listado y del recuento (sin el filtro de estado si `sinEstado`). */
+function condicionesTrabajos(empresaId: string, opciones: OpcionesTrabajos, sinEstado = false) {
   const condiciones: (SQL | undefined)[] = [eq(trabajos.empresaId, empresaId)];
 
   const estados = FILTROS_TRABAJOS[opciones.filtro ?? "todos"].estados;
-  if (estados) condiciones.push(inArray(trabajos.estado, estados));
+  if (estados && !sinEstado) condiciones.push(inArray(trabajos.estado, estados));
   if (opciones.clienteId) condiciones.push(eq(trabajos.clienteId, opciones.clienteId));
   if (opciones.aseguradoraId) condiciones.push(eq(trabajos.aseguradoraId, opciones.aseguradoraId));
-  if (opciones.tecnicoId) condiciones.push(eq(trabajos.tecnicoId, opciones.tecnicoId));
+  if (opciones.tecnicoId === "sin") condiciones.push(isNull(trabajos.tecnicoId));
+  else if (opciones.tecnicoId) condiciones.push(eq(trabajos.tecnicoId, opciones.tecnicoId));
   if (opciones.soloHoy) condiciones.push(sql`(${CITA_HOY})`);
 
   const busqueda = opciones.busqueda?.trim();
@@ -67,7 +70,10 @@ export async function listarTrabajos(
       ),
     );
   }
+  return and(...condiciones);
+}
 
+export async function listarTrabajos(empresaId: string, opciones: OpcionesTrabajos = {}) {
   return db
     .select({
       id: trabajos.id,
@@ -93,14 +99,38 @@ export async function listarTrabajos(
     .innerJoin(clientes, eq(clientes.id, trabajos.clienteId))
     .leftJoin(aseguradoras, eq(aseguradoras.id, trabajos.aseguradoraId))
     .leftJoin(tecnico, eq(tecnico.id, trabajos.tecnicoId))
-    .where(and(...condiciones))
+    .where(condicionesTrabajos(empresaId, opciones))
     .orderBy(
       // Primero lo urgente, luego por cita más próxima, y lo más reciente.
       sql`case ${trabajos.prioridad} when 'urgente' then 0 when 'alta' then 1 else 2 end`,
       sql`${trabajos.fechaCita} asc nulls last`,
       desc(trabajos.numero),
     )
-    .limit(opciones.limite ?? 100);
+    .limit(opciones.limite ?? 100)
+    .offset(opciones.desde ?? 0);
+}
+
+/**
+ * Cuántos trabajos hay en cada filtro de estado con el resto de condiciones
+ * (búsqueda, técnico…). Sirve para los contadores y para paginar.
+ */
+export async function contarTrabajos(empresaId: string, opciones: OpcionesTrabajos = {}) {
+  const filas = await db
+    .select({ estado: trabajos.estado, n: count() })
+    .from(trabajos)
+    .innerJoin(clientes, eq(clientes.id, trabajos.clienteId))
+    .where(condicionesTrabajos(empresaId, opciones, true))
+    .groupBy(trabajos.estado);
+  const porEstado = new Map(filas.map((f) => [f.estado, f.n]));
+  return Object.fromEntries(
+    (Object.keys(FILTROS_TRABAJOS) as FiltroTrabajos[]).map((clave) => {
+      const estados = FILTROS_TRABAJOS[clave].estados;
+      const total = estados
+        ? estados.reduce((s, e) => s + (porEstado.get(e) ?? 0), 0)
+        : filas.reduce((s, f) => s + f.n, 0);
+      return [clave, total];
+    }),
+  ) as Record<FiltroTrabajos, number>;
 }
 
 export type FilaTrabajo = Awaited<ReturnType<typeof listarTrabajos>>[number];
@@ -118,13 +148,18 @@ export async function opcionesFormulario(empresaId: string) {
       .from(aseguradoras)
       .where(eq(aseguradoras.empresaId, empresaId))
       .orderBy(asc(aseguradoras.nombre)),
-    db
-      .select({ id: usuarios.id, nombre: usuarios.nombre })
-      .from(usuarios)
-      .where(and(eq(usuarios.empresaId, empresaId), eq(usuarios.activo, true)))
-      .orderBy(asc(usuarios.nombre)),
+    listarTecnicos(empresaId),
   ]);
   return { clientes: listaClientes, aseguradoras: listaAseguradoras, tecnicos };
+}
+
+/** Personas activas de la empresa a las que se puede asignar un trabajo. */
+export function listarTecnicos(empresaId: string) {
+  return db
+    .select({ id: usuarios.id, nombre: usuarios.nombre })
+    .from(usuarios)
+    .where(and(eq(usuarios.empresaId, empresaId), eq(usuarios.activo, true)))
+    .orderBy(asc(usuarios.nombre));
 }
 
 export type OpcionesFormulario = Awaited<ReturnType<typeof opcionesFormulario>>;
@@ -137,7 +172,6 @@ export async function resumenPanel(empresaId: string, tecnicoId?: string) {
       sinAsignar: sql<number>`count(*) filter (where ${trabajos.estado} = 'nuevo')`.mapWith(Number),
       urgentes: sql<number>`count(*) filter (where ${trabajos.prioridad} = 'urgente' and ${inArray(trabajos.estado, ESTADOS_ABIERTOS)})`.mapWith(Number),
       citasHoy: sql<number>`count(*) filter (where ${CITA_HOY})`.mapWith(Number),
-      pendientesCobro: sql<number>`count(*) filter (where ${trabajos.estado} = 'facturado')`.mapWith(Number),
     })
     .from(trabajos)
     .where(and(eq(trabajos.empresaId, empresaId), tecnicoId ? eq(trabajos.tecnicoId, tecnicoId) : undefined));
