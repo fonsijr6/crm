@@ -1,6 +1,6 @@
 # Plumiks
 
-CRM para autónomos y pymes de oficios: trabajos y siniestros, partes firmados, presupuestos, avisos por WhatsApp, cobros y valoraciones. Next.js + PostgreSQL (Neon) + Drizzle, desplegado en Vercel.
+CRM para autónomos y pymes de oficios: trabajos y siniestros, partes firmados, presupuestos, avisos por WhatsApp, cobros, valoraciones y registro de jornada (fichaje). Next.js + PostgreSQL (Neon) + Drizzle, desplegado en Vercel.
 
 ## Puesta en marcha
 

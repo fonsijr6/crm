@@ -492,3 +492,66 @@ export const cobros = pgTable(
     check("cobros_importe_positivo", sql`${t.importeCentimos} > 0`),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Registro de jornada (obligatorio para quien tiene trabajadores: art. 34.9 ET)
+// ---------------------------------------------------------------------------
+
+/** "app": fichado en el momento; "manual": añadido después por el responsable (con motivo). */
+export const origenTramo = pgEnum("origen_tramo", ["app", "manual"]);
+
+/**
+ * Un tramo trabajado: de una entrada a su salida. Las pausas son el hueco entre tramos.
+ * Nunca se borra (hay que conservarlo 4 años): si estaba mal se corrige o se anula,
+ * y cada cambio queda en `correcciones_jornada` con la hora anterior y el motivo.
+ */
+export const tramosJornada = pgTable(
+  "tramos_jornada",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    // Sin borrado en cascada: el registro de una persona se conserva aunque deje la empresa.
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "no action" }),
+    inicio: timestamp("inicio", { withTimezone: true }).notNull(),
+    fin: timestamp("fin", { withTimezone: true }),
+    origen: origenTramo("origen").notNull().default("app"),
+    /** Si se anuló (fichaje por error): no cuenta, pero se sigue viendo. */
+    anuladoEn: timestamp("anulado_en", { withTimezone: true }),
+    creadoPor: uuid("creado_por").references(() => usuarios.id, { onDelete: "set null" }),
+    creadoEn: fechas.creadoEn,
+  },
+  (t) => [
+    index("tramos_empresa_usuario_inicio_idx").on(t.empresaId, t.usuarioId, t.inicio),
+    // Como mucho una entrada sin salida por persona (evita fichar dos veces la entrada).
+    uniqueIndex("tramos_uno_abierto_por_usuario").on(t.usuarioId).where(sql`${t.fin} is null and ${t.anuladoEn} is null`),
+    check("tramos_fin_despues_de_inicio", sql`${t.fin} is null or ${t.fin} > ${t.inicio}`),
+  ],
+);
+
+/** Historial de cambios de un tramo: alta manual, corrección de horas o anulación. */
+export const correccionesJornada = pgTable(
+  "correcciones_jornada",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    tramoId: uuid("tramo_id")
+      .notNull()
+      .references(() => tramosJornada.id, { onDelete: "cascade" }),
+    /** Null en un alta manual. */
+    inicioAnterior: timestamp("inicio_anterior", { withTimezone: true }),
+    finAnterior: timestamp("fin_anterior", { withTimezone: true }),
+    inicioNuevo: timestamp("inicio_nuevo", { withTimezone: true }),
+    finNuevo: timestamp("fin_nuevo", { withTimezone: true }),
+    anulado: boolean("anulado").notNull().default(false),
+    motivo: text("motivo").notNull(),
+    usuarioId: uuid("usuario_id").references(() => usuarios.id, { onDelete: "set null" }),
+    creadoEn: fechas.creadoEn,
+  },
+  (t) => [index("correcciones_jornada_tramo_idx").on(t.tramoId)],
+);

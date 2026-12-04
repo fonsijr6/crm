@@ -13,6 +13,7 @@ import {
   IconoInicio,
   IconoMas,
   IconoMasOpciones,
+  IconoReloj,
   IconoTecnico,
   IconoTrabajos,
 } from "./iconos";
@@ -26,6 +27,7 @@ const ICONOS: Record<NombreIcono, (p: { className?: string }) => React.ReactNode
   aseguradoras: IconoAseguradora,
   equipo: IconoTecnico,
   valoraciones: IconoEstrella,
+  jornada: IconoReloj,
 };
 
 /** En la barra de abajo caben 5 huecos: si hay más secciones, las 4 primeras y «Más». */

@@ -10,6 +10,9 @@ import { totalPorCobrar } from "@/lib/consultas-cobros";
 import { verEuros } from "@/lib/importes";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, EnlaceBoton, Tarjeta } from "@/components/ui";
+import { Fichaje } from "@/components/jornada";
+import { datosFichaje, fichadosAhora } from "@/lib/consultas-jornada";
+import { verHora } from "@/lib/jornada";
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -26,9 +29,10 @@ async function Inicio() {
 
   // Un técnico ve su agenda: lo de hoy, lo atrasado, lo próximo y lo que no tiene cita.
   if (!esPropietario(usuario)) {
-    const [misTrabajos, manana] = await Promise.all([
+    const [misTrabajos, manana, fichaje] = await Promise.all([
       listarTrabajos(usuario.empresaId, { filtro: "abiertos", tecnicoId: usuario.id, limite: 200 }),
       citasDeManana(usuario.empresaId, usuario.id),
+      datosFichaje(usuario.empresaId, usuario.id),
     ]);
     return (
       <div className="space-y-6">
@@ -42,18 +46,21 @@ async function Inicio() {
               : `Tienes ${misTrabajos.length} ${misTrabajos.length === 1 ? "trabajo abierto" : "trabajos abiertos"}.`}
           </p>
         </div>
+        {/* Lo primero del día: fichar la entrada. */}
+        <Fichaje {...fichaje} />
         <AgendaTecnico trabajos={misTrabajos} empresa={usuario.empresaNombre ?? ""} remitente={usuario.nombre} />
         <RecordatoriosManana citas={manana} empresa={usuario.empresaNombre ?? ""} remitente={usuario.nombre} />
       </div>
     );
   }
 
-  const [resumen, citas, recientes, manana, porCobrar] = await Promise.all([
+  const [resumen, citas, recientes, manana, porCobrar, fichados] = await Promise.all([
     resumenPanel(usuario.empresaId),
     proximasCitas(usuario.empresaId),
     listarTrabajos(usuario.empresaId, { filtro: "abiertos", limite: 5 }),
     citasDeManana(usuario.empresaId),
     totalPorCobrar(usuario.empresaId),
+    fichadosAhora(usuario.empresaId),
   ]);
 
   const cifras = [
@@ -91,6 +98,20 @@ async function Inicio() {
       </div>
 
       <RecordatoriosManana citas={manana} empresa={usuario.empresaNombre ?? ""} remitente={usuario.nombre} />
+
+      {fichados.length > 0 && (
+        <Link href="/panel/jornada" className="block">
+          <Tarjeta className="flex flex-wrap items-center gap-x-3 gap-y-1 transition hover:border-zinc-300">
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-950">
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-green-600" />
+              Trabajando ahora
+            </span>
+            <span className="text-sm text-zinc-700">
+              {fichados.map((f) => `${f.nombre.split(" ")[0]} (desde las ${verHora(f.desde)})`).join(" · ")}
+            </span>
+          </Tarjeta>
+        </Link>
+      )}
 
       {citas.length > 0 && (
         <section className="space-y-3">
