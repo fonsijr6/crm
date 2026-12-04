@@ -9,8 +9,8 @@ import { ESTADOS_ABIERTOS } from "@/lib/etiquetas";
 import { aInputFecha, verFecha, verFechaHora, verDuracion } from "@/lib/fechas";
 import { parteAccesible } from "@/lib/pertenencia";
 import { GaleriaFotos, SubirFotos, type Foto } from "@/components/fotos";
-import { Cargando, Encabezado, Tarjeta } from "@/components/ui";
-import { BorrarParte, BotonImprimir } from "./botones";
+import { Cargando, claseBoton, Encabezado, Tarjeta } from "@/components/ui";
+import { BorrarParte } from "./botones";
 import { FormularioParte } from "./formulario-parte";
 
 export const metadata: Metadata = { title: "Parte de trabajo · CRM para oficios" };
@@ -77,7 +77,12 @@ async function Parte({ params }: { params: Promise<{ id: string; parteId: string
           titulo="Parte de trabajo"
           subtitulo={`${verFecha(parte.inicio)} · ${datos.tecnico ?? "Sin técnico"}${firmado ? " · ✓ Firmado" : ""}`}
         >
-          {firmado && <BotonImprimir />}
+          {firmado && (
+            // Enlace normal (no JavaScript): funciona en cualquier móvil y descarga un PDF real.
+            <a href={`/archivos/parte/${parte.id}/pdf`} download className={claseBoton}>
+              📄 Descargar PDF
+            </a>
+          )}
         </Encabezado>
       </div>
 

@@ -66,6 +66,13 @@ export async function leerArchivo(referencia: string): Promise<{ cuerpo: BodyIni
   return { cuerpo: resultado.stream, tipo: resultado.blob.contentType };
 }
 
+/** Lee un archivo entero en memoria (para incrustarlo, p. ej. en un PDF). null si no existe. */
+export async function leerBytes(referencia: string): Promise<Uint8Array | null> {
+  const archivo = await leerArchivo(referencia);
+  if (!archivo) return null;
+  return new Uint8Array(await new Response(archivo.cuerpo).arrayBuffer());
+}
+
 /** Borra un archivo. Si falla no interrumpe nada: como mucho queda un archivo huérfano. */
 export async function borrarArchivo(referencia: string) {
   try {

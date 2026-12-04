@@ -2,16 +2,7 @@
 
 import { useActionState } from "react";
 import { borrarParte } from "@/acciones/partes";
-import { Aviso, claseBotonSecundario } from "@/components/ui";
-
-/** Abre el diálogo de impresión del navegador (desde ahí se puede guardar como PDF). */
-export function BotonImprimir() {
-  return (
-    <button type="button" onClick={() => window.print()} className={`${claseBotonSecundario} print:hidden`}>
-      🖨️ Imprimir / PDF
-    </button>
-  );
-}
+import { Aviso } from "@/components/ui";
 
 export function BorrarParte({ parteId }: { parteId: string }) {
   const [estado, accion, pendiente] = useActionState(borrarParte, undefined);
