@@ -17,6 +17,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0e5a4a",
+  // Ocupa toda la pantalla en móviles con muesca: la barra de abajo respeta la zona segura.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

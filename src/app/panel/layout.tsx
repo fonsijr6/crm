@@ -16,14 +16,20 @@ export default function LayoutPanel({ children }: LayoutProps<"/panel">) {
           </Suspense>
         </Cabecera>
       </div>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10">{children}</main>
+      {/* Abajo deja sitio a la barra de navegación del móvil y al botón «+ Trabajo». */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-40 sm:pt-10 md:pb-10">{children}</main>
     </div>
   );
 }
 
-/** El responsable ve todas las secciones; un técnico, solo su día y sus trabajos. */
+/** El responsable ve todas las secciones y puede dar de alta trabajos; un técnico, solo su día y sus trabajos. */
 async function NavegacionSegunRol() {
   const usuario = await usuarioActual();
-  const enlaces = usuario && esPropietario(usuario) ? ENLACES_PROPIETARIO : ENLACES_TECNICO;
-  return <NavegacionPanel enlaces={enlaces} />;
+  const propietario = !!usuario && esPropietario(usuario);
+  return (
+    <NavegacionPanel
+      enlaces={propietario ? ENLACES_PROPIETARIO : ENLACES_TECNICO}
+      nuevo={propietario ? "/panel/trabajos/nuevo" : undefined}
+    />
+  );
 }

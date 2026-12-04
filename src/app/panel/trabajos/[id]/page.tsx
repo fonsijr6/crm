@@ -8,7 +8,7 @@ import * as z from "zod";
 import { db } from "@/db";
 import { adjuntos, aseguradoras, clientes, eventosTrabajo, partesTrabajo, trabajos, usuarios, valoraciones } from "@/db/schema";
 import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
-import { ESTADOS, ESTADOS_ABIERTOS, ESTADOS_TECNICO, nombreEstado } from "@/lib/etiquetas";
+import { ESTADOS, ESTADOS_ABIERTOS, ESTADOS_TECNICO, nombreEstado, type Estado } from "@/lib/etiquetas";
 import { aInputFecha, verCita, verDuracion, verFecha, verFechaHora } from "@/lib/fechas";
 import { ESTADOS_VALORABLES } from "@/lib/valoraciones";
 import { Estrellas } from "@/components/estrellas";
@@ -16,7 +16,7 @@ import { GaleriaFotos, SubirFotos } from "@/components/fotos";
 import { EtiquetaEstado, EtiquetaPrioridad } from "@/components/estado";
 import { Cargando, claseBotonSecundario, Encabezado, Tarjeta } from "@/components/ui";
 import { EmpezarParte, PanelAsignacion, PanelEstado, PedirValoracion } from "./paneles";
-import { IconoCita, IconoHecho, IconoMas, IconoTecnico } from "@/components/iconos";
+import { IconoCita, IconoHecho, IconoMas, IconoRuta, IconoTecnico, IconoTelefono } from "@/components/iconos";
 import { EtiquetaPresupuesto } from "@/components/presupuesto";
 import { AvisarCliente } from "@/components/avisos";
 import { avisosDisponibles, nombreAviso, telefonoWhatsApp } from "@/lib/avisos";
@@ -173,11 +173,25 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           </>
         }
         subtitulo={
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <EtiquetaEstado estado={t.estado} />
             <EtiquetaPrioridad prioridad={t.prioridad} />
             <span>{t.origen === "aseguradora" ? "Siniestro" : "Trabajo particular"}</span>
             <span>· Alta {verFechaHora(t.creadoEn)}</span>
+            {(fila.tecnicoNombre || t.fechaCita) && (
+              <span className="flex basis-full flex-wrap gap-x-4 gap-y-1 text-zinc-700">
+                <span className="inline-flex items-center gap-1">
+                  <IconoTecnico />
+                  {fila.tecnicoNombre ?? "Sin técnico"}
+                </span>
+                {t.fechaCita && (
+                  <span className="inline-flex items-center gap-1">
+                    <IconoCita />
+                    {verCita(t.fechaCita)}
+                  </span>
+                )}
+              </span>
+            )}
           </span>
         }
       >
@@ -188,16 +202,21 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         )}
       </Encabezado>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-6">
+      {/*
+        Dos columnas en el ordenador. En el móvil las columnas se «deshacen» (display: contents)
+        y las tarjetas van en una sola, ordenadas por lo que más se usa en la obra:
+        el siguiente paso, qué hay que hacer, el cliente y el aviso; el historial, al final.
+      */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_20rem] lg:items-start">
+        <div className="contents lg:block lg:space-y-6">
           {t.descripcion && (
-            <Tarjeta>
+            <Tarjeta className="order-2 lg:order-none">
               <h2 className="mb-2 text-[1.0625rem] font-extrabold text-zinc-950">Descripción</h2>
               <p className="whitespace-pre-line text-sm text-zinc-700">{t.descripcion}</p>
             </Tarjeta>
           )}
 
-          <Tarjeta className="space-y-3">
+          <Tarjeta className="order-3 space-y-3 lg:order-none">
             <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Cliente</h2>
             <Dato etiqueta="Nombre">
               {propietario ? (
@@ -208,30 +227,34 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                 <span className="font-medium">{cliente.nombre}</span>
               )}
             </Dato>
-            {cliente.telefono && (
-              <Dato etiqueta="Teléfono">
-                <a href={`tel:${cliente.telefono.replace(/\s/g, "")}`} className="text-marca-700 hover:underline">
-                  {cliente.telefono}
-                </a>
-              </Dato>
-            )}
+            {cliente.telefono && <Dato etiqueta="Teléfono">{cliente.telefono}</Dato>}
             {cliente.email && <Dato etiqueta="Email">{cliente.email}</Dato>}
-            {direccionCompleta && (
-              <Dato etiqueta="Dirección del trabajo">
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccionCompleta)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-marca-700 hover:underline"
-                >
-                  {direccionCompleta} ↗
-                </a>
-              </Dato>
+            {direccionCompleta && <Dato etiqueta="Dirección del trabajo">{direccionCompleta}</Dato>}
+            {(cliente.telefono || direccionCompleta) && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {cliente.telefono && (
+                  <a href={`tel:${cliente.telefono.replace(/\s/g, "")}`} className={`${claseBotonSecundario} py-3`}>
+                    <IconoTelefono />
+                    Llamar
+                  </a>
+                )}
+                {direccionCompleta && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccionCompleta)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${claseBotonSecundario} py-3 ${cliente.telefono ? "" : "col-span-2"}`}
+                  >
+                    <IconoRuta />
+                    Cómo llegar
+                  </a>
+                )}
+              </div>
             )}
           </Tarjeta>
 
           {t.origen === "aseguradora" && (
-            <Tarjeta className="space-y-3">
+            <Tarjeta className="order-4 space-y-3 lg:order-none">
               <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Siniestro</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Dato etiqueta="Aseguradora">{aseguradora?.nombre ?? "—"}</Dato>
@@ -252,10 +275,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             </Tarjeta>
           )}
 
-          {/* En el móvil, el aviso al cliente va arriba: es lo que más se usa en la calle. */}
-          <div className="lg:hidden">{avisos}</div>
-
-          <Tarjeta className="space-y-3">
+          <Tarjeta className="order-6 space-y-3 lg:order-none">
             <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Partes de trabajo</h2>
             {partes.length === 0 ? (
               <p className="text-sm text-zinc-500">
@@ -289,15 +309,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             {abierto && <EmpezarParte trabajoId={t.id} />}
           </Tarjeta>
 
-          <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-zinc-200" />}>
-            <PresupuestosDelTrabajo
-              trabajoId={t.id}
-              empresaId={usuario.empresaId}
-              creadoPor={propietario ? undefined : usuario.id}
-            />
-          </Suspense>
-
-          <Tarjeta className="space-y-3">
+          <Tarjeta className="order-7 space-y-3 lg:order-none">
             <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">
               Fotos {fotos.length > 0 && <span className="text-zinc-400">({fotos.length})</span>}
             </h2>
@@ -311,63 +323,65 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             <SubirFotos trabajoId={t.id} tipo="foto" texto="Añadir fotos" />
           </Tarjeta>
 
-          <Tarjeta>
+          <div className="order-8 lg:order-none">
+            <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-zinc-200" />}>
+              <PresupuestosDelTrabajo
+                trabajoId={t.id}
+                empresaId={usuario.empresaId}
+                creadoPor={propietario ? undefined : usuario.id}
+              />
+            </Suspense>
+          </div>
+
+          <Tarjeta className="order-12 lg:order-none">
             <h2 className="mb-3 text-[1.0625rem] font-extrabold text-zinc-950">Historial</h2>
-            <ol className="space-y-4 border-l-2 border-zinc-200 pl-4">
-              {historial.map((ev) => (
-                <li key={ev.id} className="relative">
-                  <span
-                    className={`absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full ${ev.aviso ? "bg-green-700" : "bg-zinc-300"}`}
-                  />
-                  <p className="text-sm text-zinc-950">
-                    {ev.estadoNuevo && (
-                      <span className="font-medium">
-                        {ev.estadoAnterior
-                          ? `${nombreEstado[ev.estadoAnterior]} → ${nombreEstado[ev.estadoNuevo]}`
-                          : nombreEstado[ev.estadoNuevo]}
-                        {ev.nota && ". "}
-                      </span>
-                    )}
-                    {ev.nota && <span className="whitespace-pre-line">{ev.nota}</span>}
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    {verFechaHora(ev.creadoEn)}
-                    {ev.autor && ` · ${ev.autor}`}
-                  </p>
-                </li>
-              ))}
-            </ol>
+            <ListaHistorial eventos={historial.slice(0, HISTORIAL_VISIBLE)} />
+            {historial.length > HISTORIAL_VISIBLE && (
+              <details className="group mt-4">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-marca-700 hover:underline [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Ver todo el historial ({historial.length})</span>
+                  <span className="hidden group-open:inline">Ocultar lo anterior</span>
+                </summary>
+                <div className="mt-4">
+                  <ListaHistorial eventos={historial.slice(HISTORIAL_VISIBLE)} />
+                </div>
+              </details>
+            )}
           </Tarjeta>
         </div>
 
-        <div className="space-y-6">
-          <PanelEstado
-            trabajoId={t.id}
-            estadoActual={t.estado}
-            permitidos={propietario ? [...ESTADOS] : ESTADOS_TECNICO}
-          />
-          {propietario && (
-            <PanelCobro
+        <div className="contents lg:block lg:space-y-6">
+          <div className="order-1 lg:order-none">
+            <PanelEstado
               trabajoId={t.id}
-              importeCentimos={t.importeCentimos}
-              cobros={cobros}
-              sugerido={sugerido}
-              cancelado={t.estado === "cancelado"}
+              estadoActual={t.estado}
+              permitidos={propietario ? [...ESTADOS] : ESTADOS_TECNICO}
             />
-          )}
-          <div className="hidden lg:block">
-            {avisos}
           </div>
           {propietario && (
-            <PanelAsignacion
-              trabajoId={t.id}
-              tecnicoId={t.tecnicoId}
-              fechaCita={aInputFecha(t.fechaCita)}
-              tecnicos={tecnicos}
-            />
+            <div className="order-9 lg:order-none">
+              <PanelCobro
+                trabajoId={t.id}
+                importeCentimos={t.importeCentimos}
+                cobros={cobros}
+                sugerido={sugerido}
+                cancelado={t.estado === "cancelado"}
+              />
+            </div>
+          )}
+          <div className="order-5 lg:order-none">{avisos}</div>
+          {propietario && (
+            <div className="order-10 lg:order-none">
+              <PanelAsignacion
+                trabajoId={t.id}
+                tecnicoId={t.tecnicoId}
+                fechaCita={aInputFecha(t.fechaCita)}
+                tecnicos={tecnicos}
+              />
+            </div>
           )}
           {(valoracion?.respondidaEn || (propietario && ESTADOS_VALORABLES.includes(t.estado))) && (
-            <Tarjeta className="space-y-3">
+            <Tarjeta className="order-11 space-y-3 lg:order-none">
               <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Valoración del cliente</h2>
               {valoracion?.respondidaEn && valoracion.puntuacion ? (
                 <div className="space-y-1">
@@ -391,17 +405,51 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               )}
             </Tarjeta>
           )}
-          {(fila.tecnicoNombre || t.fechaCita) && (
-            <p className="px-1 text-sm text-zinc-600">
-              <span className="inline-flex items-center gap-1"><IconoTecnico />{fila.tecnicoNombre ?? "Sin técnico"}</span>
-              {t.fechaCita && (
-                <span className="ml-4 inline-flex items-center gap-1"><IconoCita />{verCita(t.fechaCita)}</span>
-              )}
-            </p>
-          )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Eventos que se ven sin desplegar; el resto, bajo «Ver todo el historial». */
+const HISTORIAL_VISIBLE = 4;
+
+type Evento = {
+  id: string;
+  estadoAnterior: Estado | null;
+  estadoNuevo: Estado | null;
+  nota: string | null;
+  aviso: string | null;
+  creadoEn: Date;
+  autor: string | null;
+};
+
+function ListaHistorial({ eventos }: { eventos: Evento[] }) {
+  return (
+    <ol className="space-y-4 border-l-2 border-zinc-200 pl-4">
+      {eventos.map((ev) => (
+        <li key={ev.id} className="relative">
+          <span
+            className={`absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full ${ev.aviso ? "bg-green-700" : "bg-zinc-300"}`}
+          />
+          <p className="text-sm text-zinc-950">
+            {ev.estadoNuevo && (
+              <span className="font-medium">
+                {ev.estadoAnterior
+                  ? `${nombreEstado[ev.estadoAnterior]} → ${nombreEstado[ev.estadoNuevo]}`
+                  : nombreEstado[ev.estadoNuevo]}
+                {ev.nota && ". "}
+              </span>
+            )}
+            {ev.nota && <span className="whitespace-pre-line">{ev.nota}</span>}
+          </p>
+          <p className="text-xs text-zinc-500">
+            {verFechaHora(ev.creadoEn)}
+            {ev.autor && ` · ${ev.autor}`}
+          </p>
+        </li>
+      ))}
+    </ol>
   );
 }
 

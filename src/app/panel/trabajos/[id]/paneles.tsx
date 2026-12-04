@@ -15,6 +15,27 @@ function Resultado({ estado }: { estado: Awaited<ReturnType<typeof cambiarEstado
   return <Aviso tipo={estado.ok ? "exito" : "error"}>{estado.mensaje}</Aviso>;
 }
 
+/**
+ * El siguiente paso habitual desde cada estado, como botón de un toque. El primero es el
+ * principal. El cobro no está aquí: lo marca solo el panel de cobro al quedar pagado.
+ */
+const SIGUIENTES: Record<Estado, { estado: Estado; texto: string }[]> = {
+  nuevo: [{ estado: "en_curso", texto: "Empezar trabajo" }],
+  asignado: [{ estado: "en_curso", texto: "Empezar trabajo" }],
+  en_curso: [
+    { estado: "finalizado", texto: "Trabajo terminado" },
+    { estado: "pendiente", texto: "Dejar en espera" },
+  ],
+  pendiente: [
+    { estado: "en_curso", texto: "Retomar trabajo" },
+    { estado: "finalizado", texto: "Trabajo terminado" },
+  ],
+  finalizado: [{ estado: "facturado", texto: "Marcar facturado" }],
+  facturado: [],
+  cobrado: [],
+  cancelado: [],
+};
+
 export function PanelEstado({
   trabajoId,
   estadoActual,
@@ -26,35 +47,62 @@ export function PanelEstado({
   permitidos: Estado[];
 }) {
   const [estado, accion] = useActionState(cambiarEstado, undefined);
+  const siguientes = SIGUIENTES[estadoActual].filter((s) => permitidos.includes(s.estado));
+  const hayOtros = ESTADOS.some((e) => e !== estadoActual && permitidos.includes(e));
 
   return (
-    <Tarjeta>
-      <form action={accion} className="space-y-3">
-        <input type="hidden" name="trabajoId" value={trabajoId} />
-        <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Estado</h2>
-        <Resultado estado={estado} />
-        {/* La clave rehace el desplegable cuando cambia el estado guardado: si no, al reiniciarse
-            el formulario tras guardar volvería al valor con el que se abrió la página. */}
-        <Selector
-          key={estadoActual}
-          etiqueta="Cambiar a"
-          name="estado"
-          defaultValue={estadoActual}
-          opciones={ESTADOS.filter((e) => e === estadoActual || permitidos.includes(e)).map((e) => ({
-            valor: e,
-            texto: e === estadoActual ? `${nombreEstado[e]} (actual)` : nombreEstado[e],
-          }))}
-          errores={estado?.errores?.estado}
-        />
-        <AreaTexto
-          etiqueta="Nota (opcional)"
-          name="nota"
-          rows={2}
-          placeholder="Esperando al perito, falta material…"
-          errores={estado?.errores?.nota}
-        />
-        <BotonEnviar className="w-full">Guardar</BotonEnviar>
-      </form>
+    <Tarjeta className="space-y-3">
+      <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">
+        {siguientes.length > 0 ? "Siguiente paso" : "Estado"}
+      </h2>
+      <Resultado estado={estado} />
+      {siguientes.length > 0 && (
+        <form action={accion} className="flex flex-col gap-2">
+          <input type="hidden" name="trabajoId" value={trabajoId} />
+          {siguientes.map((s, i) => (
+            <BotonEnviar
+              key={s.estado}
+              name="estado"
+              value={s.estado}
+              secundario={i > 0}
+              className={`w-full ${i === 0 ? "py-3 text-base" : ""}`}
+            >
+              {s.texto}
+            </BotonEnviar>
+          ))}
+        </form>
+      )}
+      {/* Lo menos habitual (otro estado, solo una nota) queda plegado. */}
+      <details className="group">
+        <summary className="cursor-pointer list-none text-sm font-semibold text-marca-700 hover:underline [&::-webkit-details-marker]:hidden">
+          {hayOtros ? "Otro estado o añadir una nota" : "Añadir una nota"}
+          <span aria-hidden="true" className="ml-1 inline-block transition-transform group-open:rotate-90">›</span>
+        </summary>
+        <form action={accion} className="mt-3 space-y-3">
+          <input type="hidden" name="trabajoId" value={trabajoId} />
+          {/* La clave rehace el desplegable cuando cambia el estado guardado: si no, al reiniciarse
+              el formulario tras guardar volvería al valor con el que se abrió la página. */}
+          <Selector
+            key={estadoActual}
+            etiqueta="Cambiar a"
+            name="estado"
+            defaultValue={estadoActual}
+            opciones={ESTADOS.filter((e) => e === estadoActual || permitidos.includes(e)).map((e) => ({
+              valor: e,
+              texto: e === estadoActual ? `${nombreEstado[e]} (actual)` : nombreEstado[e],
+            }))}
+            errores={estado?.errores?.estado}
+          />
+          <AreaTexto
+            etiqueta="Nota (opcional)"
+            name="nota"
+            rows={2}
+            placeholder="Esperando al perito, falta material…"
+            errores={estado?.errores?.nota}
+          />
+          <BotonEnviar secundario className="w-full">Guardar</BotonEnviar>
+        </form>
+      </details>
     </Tarjeta>
   );
 }

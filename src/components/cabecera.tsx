@@ -6,8 +6,8 @@ import { Emblema } from "./marca";
 
 /**
  * Cabecera «rotulada»: el campo verde de la carrocería con la insignia y el
- * nombre del negocio. `children` es la navegación: siempre en su propia fila de
- * pestañas (desplazable en el móvil), para que el nombre del negocio nunca se corte.
+ * nombre del negocio. `children` es la navegación: desde tableta, en su propia fila de
+ * pestañas para que el nombre del negocio nunca se corte; en el móvil va en una barra abajo.
  * La franja ámbar la pone el layout.
  * El marco es estático; el nombre y el usuario se cargan dentro de <Suspense>.
  */
@@ -16,14 +16,14 @@ export function Cabecera({ titulo, inicio, children }: { titulo?: string; inicio
     <header className="print:hidden bg-marca-700 text-white">
       <div
         className={`mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 ${
-          children ? "pt-3" : "py-3"
+          children ? "py-3 md:pb-0" : "py-3"
         }`}
       >
         <Suspense fallback={<div className="order-1 h-12 w-56 animate-pulse rounded bg-marca-600" />}>
           <ContenidoCabecera titulo={titulo} inicio={inicio} />
         </Suspense>
         {children && (
-          <div className="order-3 -mx-4 mt-2 min-w-0 basis-[calc(100%+2rem)]">
+          <div className="order-3 -mx-4 min-w-0 basis-[calc(100%+2rem)] md:mt-2">
             {children}
           </div>
         )}

@@ -126,3 +126,38 @@ export const IconoCorreo = (p: PropsIcono) => (
     <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
   </Icono>
 );
+
+export const IconoInicio = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19Z" />
+  </Icono>
+);
+
+/** Llave inglesa (trabajos). */
+export const IconoTrabajos = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M14.5 5.5a4 4 0 0 0 4.9 4.9l-8.6 8.6a2 2 0 0 1-2.8-2.8l8.6-8.6a4 4 0 0 1-2.1-2.1Zm0 0L17 3l1.5 3.5L22 8l-2.6 2.4" />
+  </Icono>
+);
+
+export const IconoEuro = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M17.5 6.5A6.5 6.5 0 1 0 17.5 17.5M4 10h9M4 14h9" />
+  </Icono>
+);
+
+export const IconoClientes = (p: PropsIcono) => (
+  <Icono {...p}>
+    <circle cx="9" cy="8.5" r="3" />
+    <path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.8c1.8.6 3 2.2 3.5 4.7" />
+  </Icono>
+);
+
+/** Tres puntos (más secciones). */
+export const IconoMasOpciones = (p: PropsIcono) => (
+  <Icono {...p}>
+    <circle cx="5.5" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="18.5" cy="12" r="1.2" fill="currentColor" />
+  </Icono>
+);

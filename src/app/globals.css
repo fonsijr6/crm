@@ -91,3 +91,10 @@ a {
 html {
   scrollbar-color: var(--color-zinc-400) var(--color-zinc-100);
 }
+
+/* Móvil del panel: al saltar a un campo o botón, que no quede tapado por la barra de abajo ni por «+ Trabajo». */
+@media (width < 48rem) {
+  html:has(nav[aria-label="Secciones (móvil)"]) {
+    scroll-padding-bottom: 9rem;
+  }
+}
