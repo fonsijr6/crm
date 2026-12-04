@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { exigirUsuarioEmpresa } from "@/lib/dal";
-import { Cargando, Tarjeta } from "@/components/ui";
+import { listarTrabajos, proximasCitas, resumenPanel } from "@/lib/consultas";
+import { verCita } from "@/lib/fechas";
+import { ListaTrabajos } from "@/components/lista-trabajos";
+import { Cargando, EnlaceBoton, Tarjeta } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Inicio · CRM para oficios" };
 
-const modulos = [
-  { titulo: "Siniestros y trabajos", texto: "Expedientes, estados, citas y técnico asignado." },
-  { titulo: "Clientes", texto: "Asegurados, particulares y comunidades." },
-  { titulo: "Aseguradoras", texto: "Compañías, peritos y cobros pendientes." },
-  { titulo: "Equipo", texto: "Tus técnicos y sus valoraciones." },
-];
-
 export default function PaginaPanel() {
   return (
-    <Suspense fallback={<Cargando lineas={2} />}>
+    <Suspense fallback={<Cargando />}>
       <Inicio />
     </Suspense>
   );
@@ -22,32 +19,88 @@ export default function PaginaPanel() {
 
 async function Inicio() {
   const usuario = await exigirUsuarioEmpresa();
-  const nombre = usuario.nombre.split(" ")[0];
+  const [resumen, citas, recientes] = await Promise.all([
+    resumenPanel(usuario.empresaId),
+    proximasCitas(usuario.empresaId),
+    listarTrabajos(usuario.empresaId, { filtro: "abiertos", limite: 5 }),
+  ]);
+
+  const cifras = [
+    { valor: resumen.abiertos, texto: "Abiertos", href: "/panel/trabajos" },
+    { valor: resumen.sinAsignar, texto: "Sin asignar", href: "/panel/trabajos" },
+    { valor: resumen.citasHoy, texto: "Citas hoy", href: "/panel/trabajos" },
+    { valor: resumen.pendientesCobro, texto: "Pendientes de cobro", href: "/panel/trabajos?filtro=terminados" },
+  ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-          Hola, {nombre}
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Bienvenido al panel de {usuario.empresaNombre}.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            Hola, {usuario.nombre.split(" ")[0]}
+          </h1>
+          {resumen.urgentes > 0 && (
+            <p className="mt-1 text-sm font-medium text-red-700 dark:text-red-400">
+              Tienes {resumen.urgentes} {resumen.urgentes === 1 ? "trabajo urgente" : "trabajos urgentes"} abiertos.
+            </p>
+          )}
+        </div>
+        <EnlaceBoton href="/panel/trabajos/nuevo">+ Nuevo trabajo</EnlaceBoton>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {modulos.map((m) => (
-          <Tarjeta key={m.titulo} className="space-y-1">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">{m.titulo}</h2>
-              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                Próximamente
-              </span>
-            </div>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">{m.texto}</p>
-          </Tarjeta>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {cifras.map((c) => (
+          <Link key={c.texto} href={c.href}>
+            <Tarjeta className="transition hover:border-zinc-300 dark:hover:border-zinc-700">
+              <p className="text-3xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">{c.valor}</p>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">{c.texto}</p>
+            </Tarjeta>
+          </Link>
         ))}
       </div>
+
+      {citas.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Próximas citas</h2>
+          <ul className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950">
+            {citas.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/panel/trabajos/${c.id}`}
+                  className="flex items-center gap-4 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                >
+                  <span className="w-28 shrink-0 text-sm font-medium text-blue-700 dark:text-blue-400">
+                    {c.fechaCita && verCita(c.fechaCita)}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-zinc-950 dark:text-zinc-50">
+                      #{c.numero} {c.titulo}
+                    </span>
+                    <span className="block truncate text-xs text-zinc-500">
+                      {c.clienteNombre}
+                      {c.localidad && ` · ${c.localidad}`}
+                      {c.tecnicoNombre && ` · ${c.tecnicoNombre}`}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Trabajos abiertos</h2>
+          <Link href="/panel/trabajos" className="text-sm font-medium text-blue-700 hover:underline dark:text-blue-400">
+            Ver todos
+          </Link>
+        </div>
+        <ListaTrabajos
+          trabajos={recientes}
+          vacio="No hay trabajos abiertos. Registra el primero con «+ Nuevo trabajo»."
+        />
+      </section>
     </div>
   );
 }

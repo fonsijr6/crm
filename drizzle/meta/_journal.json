@@ -15,6 +15,13 @@
       "when": 1796381434685,
       "tag": "0001_sesiones_y_seguridad_login",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796383018234,
+      "tag": "0002_fk_trabajos_no_action",
+      "breakpoints": true
     }
   ]
 }

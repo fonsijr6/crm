@@ -1,0 +1,86 @@
+"use client";
+
+import { useActionState } from "react";
+import { asignarTrabajo, cambiarEstado } from "@/acciones/trabajos";
+import { ESTADOS, nombreEstado, type Estado } from "@/lib/etiquetas";
+import { BotonEnviar } from "@/components/boton-enviar";
+import { AreaTexto, Aviso, Campo, Selector, Tarjeta } from "@/components/ui";
+
+/** Mensaje de la acción: verde si fue bien, rojo si hubo error. */
+function Resultado({ estado }: { estado: Awaited<ReturnType<typeof cambiarEstado>> }) {
+  if (!estado?.mensaje) return null;
+  return <Aviso tipo={estado.ok ? "exito" : "error"}>{estado.mensaje}</Aviso>;
+}
+
+export function PanelEstado({ trabajoId, estadoActual }: { trabajoId: string; estadoActual: Estado }) {
+  const [estado, accion] = useActionState(cambiarEstado, undefined);
+
+  return (
+    <Tarjeta>
+      <form action={accion} className="space-y-3">
+        <input type="hidden" name="trabajoId" value={trabajoId} />
+        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Estado</h2>
+        <Resultado estado={estado} />
+        <Selector
+          etiqueta="Cambiar a"
+          name="estado"
+          defaultValue={estadoActual}
+          opciones={ESTADOS.map((e) => ({
+            valor: e,
+            texto: e === estadoActual ? `${nombreEstado[e]} (actual)` : nombreEstado[e],
+          }))}
+          errores={estado?.errores?.estado}
+        />
+        <AreaTexto
+          etiqueta="Nota (opcional)"
+          name="nota"
+          rows={2}
+          placeholder="Esperando al perito, falta material…"
+        />
+        <BotonEnviar className="w-full">Guardar</BotonEnviar>
+      </form>
+    </Tarjeta>
+  );
+}
+
+export function PanelAsignacion({
+  trabajoId,
+  tecnicoId,
+  fechaCita,
+  tecnicos,
+}: {
+  trabajoId: string;
+  tecnicoId: string | null;
+  fechaCita: string;
+  tecnicos: { id: string; nombre: string }[];
+}) {
+  const [estado, accion] = useActionState(asignarTrabajo, undefined);
+
+  return (
+    <Tarjeta>
+      <form action={accion} className="space-y-3">
+        <input type="hidden" name="trabajoId" value={trabajoId} />
+        <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Técnico y cita</h2>
+        <Resultado estado={estado} />
+        <Selector
+          etiqueta="Técnico"
+          name="tecnicoId"
+          defaultValue={tecnicoId ?? ""}
+          vacio="Sin asignar"
+          opciones={tecnicos.map((t) => ({ valor: t.id, texto: t.nombre }))}
+          errores={estado?.errores?.tecnicoId}
+        />
+        <Campo
+          etiqueta="Cita"
+          name="fechaCita"
+          type="datetime-local"
+          defaultValue={fechaCita}
+          errores={estado?.errores?.fechaCita}
+        />
+        <BotonEnviar secundario className="w-full">
+          Guardar asignación
+        </BotonEnviar>
+      </form>
+    </Tarjeta>
+  );
+}

@@ -37,23 +37,23 @@ export function FormularioNuevaEmpresa() {
 
       <Tarjeta className="space-y-4">
         <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Datos de la empresa</h2>
-        <Campo etiqueta="Nombre comercial" name="nombre" required errores={e?.nombre} />
+        <Campo etiqueta="Nombre comercial" name="nombre" defaultValue={estado?.valores?.nombre} required errores={e?.nombre} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo etiqueta="NIF / CIF" name="nif" autoCapitalize="characters" />
+          <Campo etiqueta="NIF / CIF" name="nif" defaultValue={estado?.valores?.nif} autoCapitalize="characters" />
           <Campo
             etiqueta="Gremio"
-            name="gremio"
+            name="gremio" defaultValue={estado?.valores?.gremio}
             placeholder="Fontanería, electricidad…"
             list="gremios"
           />
-          <Campo etiqueta="Email de la empresa" name="email" type="email" errores={e?.email} />
-          <Campo etiqueta="Teléfono" name="telefono" type="tel" />
+          <Campo etiqueta="Email de la empresa" name="email" defaultValue={estado?.valores?.email} type="email" errores={e?.email} />
+          <Campo etiqueta="Teléfono" name="telefono" defaultValue={estado?.valores?.telefono} type="tel" />
         </div>
-        <Campo etiqueta="Dirección" name="direccion" autoComplete="street-address" />
+        <Campo etiqueta="Dirección" name="direccion" defaultValue={estado?.valores?.direccion} autoComplete="street-address" />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Campo etiqueta="Código postal" name="codigoPostal" inputMode="numeric" />
-          <Campo etiqueta="Localidad" name="localidad" />
-          <Campo etiqueta="Provincia" name="provincia" />
+          <Campo etiqueta="Código postal" name="codigoPostal" defaultValue={estado?.valores?.codigoPostal} inputMode="numeric" />
+          <Campo etiqueta="Localidad" name="localidad" defaultValue={estado?.valores?.localidad} />
+          <Campo etiqueta="Provincia" name="provincia" defaultValue={estado?.valores?.provincia} />
         </div>
         <datalist id="gremios">
           {[
@@ -80,10 +80,10 @@ export function FormularioNuevaEmpresa() {
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo etiqueta="Nombre y apellidos" name="propietarioNombre" required errores={e?.propietarioNombre} />
+          <Campo etiqueta="Nombre y apellidos" name="propietarioNombre" defaultValue={estado?.valores?.propietarioNombre} required errores={e?.propietarioNombre} />
           <Campo
             etiqueta="Email de acceso"
-            name="propietarioEmail"
+            name="propietarioEmail" defaultValue={estado?.valores?.propietarioEmail}
             type="email"
             required
             errores={e?.propietarioEmail}

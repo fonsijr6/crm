@@ -201,7 +201,8 @@ export const trabajos = pgTable(
 
     clienteId: uuid("cliente_id")
       .notNull()
-      .references(() => clientes.id, { onDelete: "restrict" }),
+      // "no action": no se puede borrar un cliente con trabajos, pero sí la empresa entera en cascada.
+      .references(() => clientes.id, { onDelete: "no action" }),
     /** Dirección donde se hace el trabajo (puede no ser la del cliente). */
     direccion: text("direccion"),
     codigoPostal: text("codigo_postal"),
@@ -209,7 +210,7 @@ export const trabajos = pgTable(
 
     // Datos del siniestro (solo si origen = aseguradora)
     aseguradoraId: uuid("aseguradora_id").references(() => aseguradoras.id, {
-      onDelete: "restrict",
+      onDelete: "no action",
     }),
     numeroSiniestro: text("numero_siniestro"), // referencia de la aseguradora
     numeroPoliza: text("numero_poliza"),

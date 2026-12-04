@@ -8,7 +8,7 @@ import { empresas, usuarios } from "@/db/schema";
 import { cifrarPassword, comprobarPassword, HASH_FALSO, validarPassword } from "@/lib/password";
 import { cerrarSesion, cerrarTodasLasSesiones, crearSesion } from "@/lib/sesion";
 import { inicioSegunRol, usuarioActual } from "@/lib/dal";
-import { limpiarEmail, type EstadoFormulario } from "@/lib/formularios";
+import { conValores, limpiarEmail, type EstadoFormulario } from "@/lib/formularios";
 
 const MAX_INTENTOS = 5;
 const MINUTOS_BLOQUEO = 15;
@@ -23,6 +23,11 @@ const esquemaLogin = z.object({
 });
 
 export async function iniciarSesion(_: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  // Si falla, se devuelve el email escrito (nunca la contraseña) para no tener que repetirlo.
+  return conValores(formData, await entrar(formData));
+}
+
+async function entrar(formData: FormData): Promise<EstadoFormulario> {
   const datos = esquemaLogin.safeParse({
     email: limpiarEmail(formData.get("email")),
     password: formData.get("password"),

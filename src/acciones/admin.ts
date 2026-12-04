@@ -8,7 +8,7 @@ import { db } from "@/db";
 import { empresas, usuarios } from "@/db/schema";
 import { exigirSuperadmin } from "@/lib/dal";
 import { esDuplicado } from "@/lib/errores";
-import { limpiarEmail, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
+import { conValores, limpiarEmail, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
 import { cifrarPassword, generarPasswordTemporal } from "@/lib/password";
 import { cerrarTodasLasSesiones } from "@/lib/sesion";
 
@@ -36,6 +36,11 @@ export async function crearEmpresa(
   _: EstadoAltaEmpresa,
   formData: FormData,
 ): Promise<EstadoAltaEmpresa> {
+  const resultado = await alta(formData);
+  return resultado?.creada ? resultado : conValores(formData, resultado);
+}
+
+async function alta(formData: FormData): Promise<EstadoAltaEmpresa> {
   await exigirSuperadmin();
 
   const emailEmpresa = limpiarEmail(formData.get("email"));
@@ -113,8 +118,9 @@ export async function cambiarEstadoEmpresa(empresaId: string, activa: boolean) {
 
 export type EstadoRestablecer = { credenciales?: Credenciales; mensaje?: string } | undefined;
 
-export async function restablecerPassword(usuarioId: string): Promise<EstadoRestablecer> {
+export async function restablecerPassword(_: EstadoRestablecer, formData: FormData): Promise<EstadoRestablecer> {
   await exigirSuperadmin();
+  const usuarioId = String(formData.get("usuarioId") ?? "");
   if (!z.uuid().safeParse(usuarioId).success) return { mensaje: "Usuario no válido." };
 
   const password = generarPasswordTemporal();

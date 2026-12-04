@@ -7,7 +7,7 @@ import { BotonEnviar } from "@/components/boton-enviar";
 import { PanelCredenciales } from "@/components/credenciales";
 
 export function BotonRestablecer({ usuarioId }: { usuarioId: string }) {
-  const [estado, accion] = useActionState(restablecerPassword.bind(null, usuarioId), undefined);
+  const [estado, accion] = useActionState(restablecerPassword, undefined);
 
   if (estado?.credenciales) {
     return (
@@ -27,6 +27,7 @@ export function BotonRestablecer({ usuarioId }: { usuarioId: string }) {
       }}
       className="space-y-2"
     >
+      <input type="hidden" name="usuarioId" value={usuarioId} />
       {estado?.mensaje && <Aviso>{estado.mensaje}</Aviso>}
       <BotonEnviar secundario textoPendiente="Generando…">
         Restablecer contraseña

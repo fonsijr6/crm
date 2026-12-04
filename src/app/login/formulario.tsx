@@ -14,7 +14,7 @@ export function FormularioLogin() {
         {estado?.mensaje && <Aviso>{estado.mensaje}</Aviso>}
         <Campo
           etiqueta="Email"
-          name="email"
+          name="email" defaultValue={estado?.valores?.email}
           type="email"
           autoComplete="email"
           inputMode="email"
