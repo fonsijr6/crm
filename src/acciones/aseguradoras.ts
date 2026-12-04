@@ -6,7 +6,7 @@ import { and, count, eq } from "drizzle-orm";
 import * as z from "zod";
 import { db } from "@/db";
 import { aseguradoras, trabajos } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { conValores, limpiarEmail, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
 import { aseguradoraDeEmpresa } from "@/lib/pertenencia";
 
@@ -22,7 +22,7 @@ export async function guardarAseguradora(_: EstadoFormulario, formData: FormData
 }
 
 async function guardar(aseguradoraId: string | null, formData: FormData): Promise<EstadoFormulario> {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
 
   const email = limpiarEmail(formData.get("email"));
   const datos = esquemaAseguradora.safeParse({
@@ -57,7 +57,7 @@ async function guardar(aseguradoraId: string | null, formData: FormData): Promis
 
 /** Borra una aseguradora solo si no tiene trabajos asociados. */
 export async function borrarAseguradora(aseguradoraId: string): Promise<EstadoFormulario> {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   if (!(await aseguradoraDeEmpresa(aseguradoraId, usuario.empresaId))) {
     return { mensaje: "Aseguradora no encontrada." };
   }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
 import { esFiltro, FILTROS_TRABAJOS, listarTrabajos, type FiltroTrabajos } from "@/lib/consultas";
 import { ListaTrabajos } from "@/components/lista-trabajos";
 import { Cargando, claseBotonSecundario, claseInput, EnlaceBoton, Encabezado } from "@/components/ui";
@@ -12,14 +12,9 @@ type Busqueda = Promise<Record<string, string | string[] | undefined>>;
 
 export default function PaginaTrabajos(props: PageProps<"/panel/trabajos">) {
   return (
-    <div className="space-y-5">
-      <Encabezado titulo="Trabajos y siniestros">
-        <EnlaceBoton href="/panel/trabajos/nuevo">+ Nuevo</EnlaceBoton>
-      </Encabezado>
-      <Suspense fallback={<Cargando />}>
-        <Listado searchParams={props.searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<Cargando />}>
+      <Listado searchParams={props.searchParams} />
+    </Suspense>
   );
 }
 
@@ -29,10 +24,19 @@ async function Listado({ searchParams }: { searchParams: Busqueda }) {
   const filtro: FiltroTrabajos = esFiltro(parametros.filtro) ? parametros.filtro : "abiertos";
   const busqueda = typeof parametros.q === "string" ? parametros.q.slice(0, 100) : "";
 
-  const trabajos = await listarTrabajos(usuario.empresaId, { filtro, busqueda });
+  const propietario = esPropietario(usuario);
+  // Un técnico solo ve los trabajos que tiene asignados.
+  const trabajos = await listarTrabajos(usuario.empresaId, {
+    filtro,
+    busqueda,
+    tecnicoId: propietario ? undefined : usuario.id,
+  });
 
   return (
     <div className="space-y-4">
+      <Encabezado titulo={propietario ? "Trabajos y siniestros" : "Mis trabajos"}>
+        {propietario && <EnlaceBoton href="/panel/trabajos/nuevo">+ Nuevo</EnlaceBoton>}
+      </Encabezado>
       <div className="flex gap-1 overflow-x-auto rounded-lg bg-zinc-200/60 p-1 dark:bg-zinc-900">
         {(Object.keys(FILTROS_TRABAJOS) as FiltroTrabajos[]).map((clave) => {
           const params = new URLSearchParams({ filtro: clave, ...(busqueda ? { q: busqueda } : {}) });

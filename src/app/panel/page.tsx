@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
+import { AgendaTecnico } from "@/components/agenda";
 import { listarTrabajos, proximasCitas, resumenPanel } from "@/lib/consultas";
 import { verCita } from "@/lib/fechas";
 import { ListaTrabajos } from "@/components/lista-trabajos";
@@ -19,6 +20,31 @@ export default function PaginaPanel() {
 
 async function Inicio() {
   const usuario = await exigirUsuarioEmpresa();
+
+  // Un técnico ve su agenda: lo de hoy, lo atrasado, lo próximo y lo que no tiene cita.
+  if (!esPropietario(usuario)) {
+    const misTrabajos = await listarTrabajos(usuario.empresaId, {
+      filtro: "abiertos",
+      tecnicoId: usuario.id,
+      limite: 200,
+    });
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            Hola, {usuario.nombre.split(" ")[0]}
+          </h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {misTrabajos.length === 0
+              ? "No tienes trabajos abiertos asignados."
+              : `Tienes ${misTrabajos.length} ${misTrabajos.length === 1 ? "trabajo abierto" : "trabajos abiertos"}.`}
+          </p>
+        </div>
+        <AgendaTecnico trabajos={misTrabajos} />
+      </div>
+    );
+  }
+
   const [resumen, citas, recientes] = await Promise.all([
     resumenPanel(usuario.empresaId),
     proximasCitas(usuario.empresaId),

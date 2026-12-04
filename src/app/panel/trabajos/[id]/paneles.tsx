@@ -12,7 +12,16 @@ function Resultado({ estado }: { estado: Awaited<ReturnType<typeof cambiarEstado
   return <Aviso tipo={estado.ok ? "exito" : "error"}>{estado.mensaje}</Aviso>;
 }
 
-export function PanelEstado({ trabajoId, estadoActual }: { trabajoId: string; estadoActual: Estado }) {
+export function PanelEstado({
+  trabajoId,
+  estadoActual,
+  permitidos,
+}: {
+  trabajoId: string;
+  estadoActual: Estado;
+  /** Estados que este usuario puede poner (un técnico no factura, cobra ni cancela). */
+  permitidos: Estado[];
+}) {
   const [estado, accion] = useActionState(cambiarEstado, undefined);
 
   return (
@@ -25,7 +34,7 @@ export function PanelEstado({ trabajoId, estadoActual }: { trabajoId: string; es
           etiqueta="Cambiar a"
           name="estado"
           defaultValue={estadoActual}
-          opciones={ESTADOS.map((e) => ({
+          opciones={ESTADOS.filter((e) => e === estadoActual || permitidos.includes(e)).map((e) => ({
             valor: e,
             texto: e === estadoActual ? `${nombreEstado[e]} (actual)` : nombreEstado[e],
           }))}

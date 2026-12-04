@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import * as z from "zod";
 import { db } from "@/db";
 import { clientes } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { FormularioCliente } from "@/components/formulario-cliente";
 import { Cargando, Encabezado } from "@/components/ui";
 
@@ -22,7 +22,7 @@ export default function PaginaEditarCliente(props: PageProps<"/panel/clientes/[i
 }
 
 async function Edicion({ params }: { params: Promise<{ id: string }> }) {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

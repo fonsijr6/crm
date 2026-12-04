@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import * as z from "zod";
 import { db } from "@/db";
 import { trabajos } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { opcionesFormulario } from "@/lib/consultas";
 import { aInputFecha } from "@/lib/fechas";
 import { FormularioTrabajo } from "@/components/formulario-trabajo";
@@ -24,7 +24,7 @@ export default function PaginaEditarTrabajo(props: PageProps<"/panel/trabajos/[i
 }
 
 async function Edicion({ params }: { params: Promise<{ id: string }> }) {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

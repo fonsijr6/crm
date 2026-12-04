@@ -7,9 +7,9 @@ import { and, eq, sql } from "drizzle-orm";
 import * as z from "zod";
 import { db, enLote } from "@/db";
 import { aseguradoras, clientes, eventosTrabajo, trabajos } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { esPropietario, exigirPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
 import { esDuplicado } from "@/lib/errores";
-import { ESTADOS, nombreEstado, PRIORIDADES, type Estado } from "@/lib/etiquetas";
+import { ESTADOS, ESTADOS_TECNICO, nombreEstado, PRIORIDADES, type Estado } from "@/lib/etiquetas";
 import { desdeInputFecha, verCita } from "@/lib/fechas";
 import { conValores, limpiarEmail, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
 import {
@@ -53,7 +53,7 @@ export async function guardarTrabajo(_: EstadoFormulario, formData: FormData): P
 }
 
 async function guardar(trabajoId: string | null, formData: FormData): Promise<EstadoFormulario> {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const { empresaId } = usuario;
 
   const datos = esquemaTrabajo.safeParse({
@@ -212,11 +212,18 @@ export async function cambiarEstado(_: EstadoFormulario, formData: FormData): Pr
   const usuario = await exigirUsuarioEmpresa();
   const trabajoId = texto(formData.get("trabajoId"));
   const actual = await trabajoDeEmpresa(trabajoId, usuario.empresaId);
-  if (!actual) return { mensaje: "Trabajo no encontrado." };
+  // Un técnico solo puede tocar los trabajos que tiene asignados.
+  if (!actual || (!esPropietario(usuario) && actual.tecnicoId !== usuario.id)) {
+    return { mensaje: "Trabajo no encontrado." };
+  }
 
   const estado = z.enum(ESTADOS).safeParse(texto(formData.get("estado")));
   if (!estado.success) return { errores: { estado: ["Elige un estado."] } };
   const nota = textoOpcional(formData.get("nota"));
+
+  if (!esPropietario(usuario) && estado.data !== actual.estado && !ESTADOS_TECNICO.includes(estado.data)) {
+    return { errores: { estado: ["Ese estado solo lo puede poner el responsable."] } };
+  }
 
   if (estado.data === actual.estado && !nota) {
     return { errores: { estado: ["Elige un estado distinto o escribe una nota."] } };
@@ -253,7 +260,7 @@ export async function cambiarEstado(_: EstadoFormulario, formData: FormData): Pr
 // ---------------------------------------------------------------------------
 
 export async function asignarTrabajo(_: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const trabajoId = texto(formData.get("trabajoId"));
   const actual = await trabajoDeEmpresa(trabajoId, usuario.empresaId);
   if (!actual) return { mensaje: "Trabajo no encontrado." };

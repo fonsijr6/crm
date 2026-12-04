@@ -2,23 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-const enlaces = [
-  { href: "/panel", texto: "Inicio" },
-  { href: "/panel/trabajos", texto: "Trabajos" },
-  { href: "/panel/clientes", texto: "Clientes" },
-  { href: "/panel/aseguradoras", texto: "Aseguradoras" },
-];
+import type { Enlace } from "@/lib/navegacion";
 
 /** Barra con la sección actual resaltada. Debe ir dentro de <Suspense> (lee la URL). */
-export function NavegacionPanel() {
-  return <BarraNavegacion ruta={usePathname()} />;
+export function NavegacionPanel({ enlaces }: { enlaces: Enlace[] }) {
+  return <BarraNavegacion ruta={usePathname()} enlaces={enlaces} />;
 }
 
-/** La misma barra sin resaltar nada: se muestra mientras se resuelve la URL. */
-export function BarraNavegacion({ ruta }: { ruta: string | null }) {
+/** La barra sin resaltar nada: se muestra mientras se resuelven la URL y el usuario. */
+export function BarraNavegacion({ ruta, enlaces }: { ruta: string | null; enlaces: Enlace[] }) {
   return (
-    <nav className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+    <nav className="min-h-[2.875rem] border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <ul className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2">
         {enlaces.map((e) => {
           const activo = ruta !== null && (e.href === "/panel" ? ruta === "/panel" : ruta.startsWith(e.href));

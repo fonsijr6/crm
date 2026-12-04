@@ -31,7 +31,7 @@ export function PanelCredenciales({ credenciales }: { credenciales: Credenciales
         <dd className="font-mono text-zinc-950 dark:text-zinc-50">{credenciales.password}</dd>
       </dl>
       <button type="button" onClick={copiar} className={claseBotonSecundario}>
-        {copiado ? "✓ Copiado" : "Copiar mensaje para el cliente"}
+        {copiado ? "✓ Copiado" : "Copiar mensaje con los datos de acceso"}
       </button>
     </div>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { FormularioCliente } from "@/components/formulario-cliente";
 import { Cargando, Encabezado } from "@/components/ui";
 
@@ -18,6 +18,6 @@ export default function PaginaNuevoCliente() {
 }
 
 async function Formulario() {
-  await exigirUsuarioEmpresa();
+  await exigirPropietario();
   return <FormularioCliente />;
 }

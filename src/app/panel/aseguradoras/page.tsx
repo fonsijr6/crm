@@ -4,7 +4,7 @@ import Link from "next/link";
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { aseguradoras, trabajos } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { ESTADOS_ABIERTOS } from "@/lib/etiquetas";
 import { Cargando, EnlaceBoton, Encabezado, Tarjeta } from "@/components/ui";
 
@@ -24,7 +24,7 @@ export default function PaginaAseguradoras() {
 }
 
 async function Listado() {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
 
   const lista = await db
     .select({

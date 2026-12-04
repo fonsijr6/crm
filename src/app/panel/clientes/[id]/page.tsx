@@ -7,7 +7,7 @@ import * as z from "zod";
 import { db } from "@/db";
 import { clientes } from "@/db/schema";
 import { borrarCliente } from "@/acciones/clientes";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { listarTrabajos } from "@/lib/consultas";
 import { nombreTipoCliente } from "@/lib/etiquetas";
 import { BotonBorrar } from "@/components/boton-borrar";
@@ -25,7 +25,7 @@ export default function PaginaCliente(props: PageProps<"/panel/clientes/[id]">) 
 }
 
 async function Ficha({ params }: { params: Promise<{ id: string }> }) {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

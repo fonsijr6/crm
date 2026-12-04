@@ -6,7 +6,7 @@ import { and, count, eq } from "drizzle-orm";
 import * as z from "zod";
 import { db } from "@/db";
 import { clientes, trabajos } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { TIPOS_CLIENTE } from "@/lib/etiquetas";
 import { conValores, limpiarEmail, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
 import { clienteDeEmpresa } from "@/lib/pertenencia";
@@ -24,7 +24,7 @@ export async function guardarCliente(_: EstadoFormulario, formData: FormData): P
 }
 
 async function guardar(clienteId: string | null, formData: FormData): Promise<EstadoFormulario> {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
 
   const email = limpiarEmail(formData.get("email"));
   const datos = esquemaCliente.safeParse({
@@ -66,7 +66,7 @@ async function guardar(clienteId: string | null, formData: FormData): Promise<Es
 
 /** Borra un cliente solo si no tiene trabajos (los expedientes nunca se pierden). */
 export async function borrarCliente(clienteId: string): Promise<EstadoFormulario> {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   if (!(await clienteDeEmpresa(clienteId, usuario.empresaId))) return { mensaje: "Cliente no encontrado." };
 
   const [{ n }] = await db.select({ n: count() }).from(trabajos).where(eq(trabajos.clienteId, clienteId));

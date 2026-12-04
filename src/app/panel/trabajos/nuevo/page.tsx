@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { opcionesFormulario } from "@/lib/consultas";
 import { FormularioTrabajo } from "@/components/formulario-trabajo";
 import { Cargando, Encabezado } from "@/components/ui";
@@ -21,7 +21,7 @@ export default function PaginaNuevoTrabajo(props: PageProps<"/panel/trabajos/nue
 }
 
 async function Formulario({ searchParams }: { searchParams: Busqueda }) {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const [opciones, parametros] = await Promise.all([opcionesFormulario(usuario.empresaId), searchParams]);
 
   // ?cliente=<id> preselecciona el cliente (desde la ficha del cliente), si es de esta empresa.

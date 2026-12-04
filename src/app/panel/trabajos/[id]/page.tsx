@@ -7,8 +7,8 @@ import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { db } from "@/db";
 import { aseguradoras, clientes, eventosTrabajo, trabajos, usuarios } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
-import { nombreEstado } from "@/lib/etiquetas";
+import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
+import { ESTADOS, ESTADOS_TECNICO, nombreEstado } from "@/lib/etiquetas";
 import { aInputFecha, verCita, verFechaHora } from "@/lib/fechas";
 import { EtiquetaEstado, EtiquetaPrioridad } from "@/components/estado";
 import { Cargando, claseBotonSecundario, Encabezado, Tarjeta } from "@/components/ui";
@@ -52,6 +52,9 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   if (!fila) notFound();
 
   const { trabajo: t, cliente, aseguradora } = fila;
+  // Un técnico solo puede abrir los trabajos que tiene asignados.
+  const propietario = esPropietario(usuario);
+  if (!propietario && t.tecnicoId !== usuario.id) notFound();
 
   const [historial, tecnicos] = await Promise.all([
     db
@@ -96,9 +99,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           </span>
         }
       >
-        <Link href={`/panel/trabajos/${t.id}/editar`} className={claseBotonSecundario}>
-          Editar
-        </Link>
+        {propietario && (
+          <Link href={`/panel/trabajos/${t.id}/editar`} className={claseBotonSecundario}>
+            Editar
+          </Link>
+        )}
       </Encabezado>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -113,9 +118,13 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           <Tarjeta className="space-y-3">
             <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Cliente</h2>
             <Dato etiqueta="Nombre">
-              <Link href={`/panel/clientes/${cliente.id}`} className="font-medium text-blue-700 hover:underline dark:text-blue-400">
-                {cliente.nombre}
-              </Link>
+              {propietario ? (
+                <Link href={`/panel/clientes/${cliente.id}`} className="font-medium text-blue-700 hover:underline dark:text-blue-400">
+                  {cliente.nombre}
+                </Link>
+              ) : (
+                <span className="font-medium">{cliente.nombre}</span>
+              )}
             </Dato>
             {cliente.telefono && (
               <Dato etiqueta="Teléfono">
@@ -189,13 +198,19 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <div className="space-y-6">
-          <PanelEstado trabajoId={t.id} estadoActual={t.estado} />
-          <PanelAsignacion
+          <PanelEstado
             trabajoId={t.id}
-            tecnicoId={t.tecnicoId}
-            fechaCita={aInputFecha(t.fechaCita)}
-            tecnicos={tecnicos}
+            estadoActual={t.estado}
+            permitidos={propietario ? [...ESTADOS] : ESTADOS_TECNICO}
           />
+          {propietario && (
+            <PanelAsignacion
+              trabajoId={t.id}
+              tecnicoId={t.tecnicoId}
+              fechaCita={aInputFecha(t.fechaCita)}
+              tecnicos={tecnicos}
+            />
+          )}
           {(fila.tecnicoNombre || t.fechaCita) && (
             <p className="px-1 text-sm text-zinc-600 dark:text-zinc-400">
               {fila.tecnicoNombre ? `👷 ${fila.tecnicoNombre}` : "Sin técnico"}

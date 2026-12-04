@@ -33,6 +33,15 @@ export async function exigirUsuarioEmpresa(): Promise<UsuarioSesion & { empresaI
   return { ...usuario, empresaId: usuario.empresaId };
 }
 
+/** Solo para el responsable de la empresa (gestiona clientes, aseguradoras, equipo y asignaciones). */
+export async function exigirPropietario(): Promise<UsuarioSesion & { empresaId: string }> {
+  const usuario = await exigirUsuarioEmpresa();
+  if (usuario.rol !== "propietario") redirect("/panel");
+  return usuario;
+}
+
+export const esPropietario = (usuario: Pick<UsuarioSesion, "rol">) => usuario.rol === "propietario";
+
 /** A dónde mandar a cada usuario después de entrar. */
 export function inicioSegunRol(usuario: Pick<UsuarioSesion, "rol" | "debeCambiarPassword">) {
   if (usuario.debeCambiarPassword) return "/cambiar-password";

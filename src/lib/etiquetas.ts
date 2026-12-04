@@ -14,6 +14,9 @@ export type Estado = (typeof ESTADOS)[number];
 
 export const ESTADOS_ABIERTOS: Estado[] = ["nuevo", "asignado", "en_curso", "pendiente"];
 
+/** Estados que puede poner un técnico (facturar, cobrar o cancelar es cosa del responsable). */
+export const ESTADOS_TECNICO: Estado[] = ["en_curso", "pendiente", "finalizado"];
+
 export const nombreEstado: Record<Estado, string> = {
   nuevo: "Nuevo",
   asignado: "Asignado",

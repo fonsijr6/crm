@@ -6,7 +6,7 @@ import * as z from "zod";
 import { db } from "@/db";
 import { aseguradoras } from "@/db/schema";
 import { borrarAseguradora } from "@/acciones/aseguradoras";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { listarTrabajos } from "@/lib/consultas";
 import { BotonBorrar } from "@/components/boton-borrar";
 import { FormularioAseguradora } from "@/components/formulario-aseguradora";
@@ -26,7 +26,7 @@ export default function PaginaAseguradora(props: PageProps<"/panel/aseguradoras/
 }
 
 async function Ficha({ params }: { params: Promise<{ id: string }> }) {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

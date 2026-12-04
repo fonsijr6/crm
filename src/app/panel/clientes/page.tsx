@@ -4,7 +4,7 @@ import Link from "next/link";
 import { and, asc, count, eq, ilike, or } from "drizzle-orm";
 import { db } from "@/db";
 import { clientes, trabajos } from "@/db/schema";
-import { exigirUsuarioEmpresa } from "@/lib/dal";
+import { exigirPropietario } from "@/lib/dal";
 import { nombreTipoCliente } from "@/lib/etiquetas";
 import { patronBusqueda } from "@/lib/formularios";
 import { Cargando, claseBotonSecundario, claseInput, EnlaceBoton, Encabezado, Tarjeta } from "@/components/ui";
@@ -27,7 +27,7 @@ export default function PaginaClientes(props: PageProps<"/panel/clientes">) {
 }
 
 async function Listado({ searchParams }: { searchParams: Busqueda }) {
-  const usuario = await exigirUsuarioEmpresa();
+  const usuario = await exigirPropietario();
   const parametros = await searchParams;
   const busqueda = typeof parametros.q === "string" ? parametros.q.trim().slice(0, 100) : "";
   const patron = patronBusqueda(busqueda);
