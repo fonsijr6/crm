@@ -9,7 +9,7 @@ import { usuarioActual } from "@/lib/dal";
  */
 export function Cabecera({ titulo, inicio }: { titulo?: string; inicio: string }) {
   return (
-    <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+    <header className="print:hidden border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-4 px-4 py-3">
         <Suspense fallback={<div className="h-5 w-40 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />}>
           <ContenidoCabecera titulo={titulo} inicio={inicio} />

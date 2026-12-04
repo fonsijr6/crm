@@ -12,7 +12,7 @@ export function NavegacionPanel({ enlaces }: { enlaces: Enlace[] }) {
 /** La barra sin resaltar nada: se muestra mientras se resuelven la URL y el usuario. */
 export function BarraNavegacion({ ruta, enlaces }: { ruta: string | null; enlaces: Enlace[] }) {
   return (
-    <nav className="min-h-[2.875rem] border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+    <nav className="print:hidden min-h-[2.875rem] border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <ul className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2">
         {enlaces.map((e) => {
           const activo = ruta !== null && (e.href === "/panel" ? ruta === "/panel" : ruta.startsWith(e.href));

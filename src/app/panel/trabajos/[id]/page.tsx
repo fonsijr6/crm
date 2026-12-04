@@ -6,13 +6,14 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { db } from "@/db";
-import { aseguradoras, clientes, eventosTrabajo, trabajos, usuarios } from "@/db/schema";
+import { adjuntos, aseguradoras, clientes, eventosTrabajo, partesTrabajo, trabajos, usuarios } from "@/db/schema";
 import { esPropietario, exigirUsuarioEmpresa } from "@/lib/dal";
-import { ESTADOS, ESTADOS_TECNICO, nombreEstado } from "@/lib/etiquetas";
-import { aInputFecha, verCita, verFechaHora } from "@/lib/fechas";
+import { ESTADOS, ESTADOS_ABIERTOS, ESTADOS_TECNICO, nombreEstado } from "@/lib/etiquetas";
+import { aInputFecha, verCita, verDuracion, verFechaHora } from "@/lib/fechas";
+import { GaleriaFotos, SubirFotos } from "@/components/fotos";
 import { EtiquetaEstado, EtiquetaPrioridad } from "@/components/estado";
 import { Cargando, claseBotonSecundario, Encabezado, Tarjeta } from "@/components/ui";
-import { PanelAsignacion, PanelEstado } from "./paneles";
+import { EmpezarParte, PanelAsignacion, PanelEstado } from "./paneles";
 
 export const metadata: Metadata = { title: "Trabajo · CRM para oficios" };
 
@@ -56,7 +57,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const propietario = esPropietario(usuario);
   if (!propietario && t.tecnicoId !== usuario.id) notFound();
 
-  const [historial, tecnicos] = await Promise.all([
+  const [historial, tecnicos, partes, fotos] = await Promise.all([
     db
       .select({
         id: eventosTrabajo.id,
@@ -75,7 +76,30 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       .from(usuarios)
       .where(and(eq(usuarios.empresaId, usuario.empresaId), eq(usuarios.activo, true)))
       .orderBy(asc(usuarios.nombre)),
+    db
+      .select({
+        id: partesTrabajo.id,
+        inicio: partesTrabajo.inicio,
+        fin: partesTrabajo.fin,
+        firmadoEn: partesTrabajo.firmadoEn,
+        tecnico: usuarios.nombre,
+      })
+      .from(partesTrabajo)
+      .leftJoin(usuarios, eq(usuarios.id, partesTrabajo.tecnicoId))
+      .where(eq(partesTrabajo.trabajoId, t.id))
+      .orderBy(desc(partesTrabajo.inicio)),
+    db
+      .select({
+        id: adjuntos.id,
+        subidoPor: adjuntos.subidoPor,
+        parteFirmado: partesTrabajo.firmadoEn,
+      })
+      .from(adjuntos)
+      .leftJoin(partesTrabajo, eq(partesTrabajo.id, adjuntos.parteId))
+      .where(eq(adjuntos.trabajoId, t.id))
+      .orderBy(asc(adjuntos.creadoEn)),
   ]);
+  const abierto = ESTADOS_ABIERTOS.includes(t.estado);
 
   const direccionCompleta = [t.direccion, [t.codigoPostal, t.localidad].filter(Boolean).join(" ")]
     .filter(Boolean)
@@ -169,6 +193,54 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               </div>
             </Tarjeta>
           )}
+
+          <Tarjeta className="space-y-3">
+            <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">Partes de trabajo</h2>
+            {partes.length === 0 ? (
+              <p className="text-sm text-zinc-500">
+                {abierto ? "Aún no hay partes. Empieza uno al llegar a la obra." : "Este trabajo no tiene partes."}
+              </p>
+            ) : (
+              <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                {partes.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={`/panel/trabajos/${t.id}/partes/${p.id}`}
+                      className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-blue-700 dark:hover:text-blue-400"
+                    >
+                      <span>
+                        <span className="font-medium">{verCita(p.inicio)}</span>
+                        <span className="text-zinc-500">
+                          {p.fin && ` · ${verDuracion(p.inicio, p.fin)}`}
+                          {p.tecnico && ` · ${p.tecnico}`}
+                        </span>
+                      </span>
+                      {p.firmadoEn ? (
+                        <span className="shrink-0 text-xs font-medium text-green-700 dark:text-green-400">✓ Firmado</span>
+                      ) : (
+                        <span className="shrink-0 text-xs font-medium text-amber-700 dark:text-amber-400">Sin firmar</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {abierto && <EmpezarParte trabajoId={t.id} />}
+          </Tarjeta>
+
+          <Tarjeta className="space-y-3">
+            <h2 className="font-semibold text-zinc-950 dark:text-zinc-50">
+              Fotos {fotos.length > 0 && <span className="text-zinc-400">({fotos.length})</span>}
+            </h2>
+            <GaleriaFotos
+              fotos={fotos.map((f) => ({
+                id: f.id,
+                puedeBorrar: !f.parteFirmado && (propietario || f.subidoPor === usuario.id),
+              }))}
+              vacio="Sin fotos todavía."
+            />
+            <SubirFotos trabajoId={t.id} tipo="foto" texto="Añadir fotos" />
+          </Tarjeta>
 
           <Tarjeta>
             <h2 className="mb-3 font-semibold text-zinc-950 dark:text-zinc-50">Historial</h2>

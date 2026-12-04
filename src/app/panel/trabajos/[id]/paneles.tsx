@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { empezarParte } from "@/acciones/partes";
 import { asignarTrabajo, cambiarEstado } from "@/acciones/trabajos";
 import { ESTADOS, nombreEstado, type Estado } from "@/lib/etiquetas";
 import { BotonEnviar } from "@/components/boton-enviar";
@@ -91,5 +92,19 @@ export function PanelAsignacion({
         </BotonEnviar>
       </form>
     </Tarjeta>
+  );
+}
+
+/** Botón grande para empezar un parte al llegar a la obra (registra la hora de llegada). */
+export function EmpezarParte({ trabajoId }: { trabajoId: string }) {
+  const [estado, accion] = useActionState(empezarParte, undefined);
+  return (
+    <form action={accion} className="space-y-2">
+      <input type="hidden" name="trabajoId" value={trabajoId} />
+      <Resultado estado={estado} />
+      <BotonEnviar className="w-full py-3 text-base" textoPendiente="Creando parte…">
+        🛠️ Empezar parte de trabajo
+      </BotonEnviar>
+    </form>
   );
 }

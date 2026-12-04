@@ -7,7 +7,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 import * as z from "zod";
 import { db } from "@/db";
-import { aseguradoras, clientes, trabajos, usuarios } from "@/db/schema";
+import { aseguradoras, clientes, partesTrabajo, trabajos, usuarios } from "@/db/schema";
 
 const esUuid = (id: string) => z.uuid().safeParse(id).success;
 
@@ -51,4 +51,35 @@ export async function trabajoDeEmpresa(id: string, empresaId: string) {
     .from(trabajos)
     .where(and(eq(trabajos.id, id), eq(trabajos.empresaId, empresaId)));
   return fila ?? null;
+}
+
+type UsuarioAcceso = { id: string; empresaId: string; rol: string };
+
+/** Trabajo que este usuario puede ver y usar: el responsable, todos; un técnico, solo los suyos. */
+export async function trabajoAccesible(id: string, usuario: UsuarioAcceso) {
+  const trabajo = await trabajoDeEmpresa(id, usuario.empresaId);
+  if (!trabajo) return null;
+  if (usuario.rol !== "propietario" && trabajo.tecnicoId !== usuario.id) return null;
+  return trabajo;
+}
+
+/** Parte de trabajo accesible para el usuario (según el trabajo al que pertenece). */
+export async function parteAccesible(id: string, usuario: UsuarioAcceso) {
+  if (!esUuid(id)) return null;
+  const [parte] = await db
+    .select({
+      id: partesTrabajo.id,
+      trabajoId: partesTrabajo.trabajoId,
+      tecnicoId: partesTrabajo.tecnicoId,
+      inicio: partesTrabajo.inicio,
+      fin: partesTrabajo.fin,
+      trabajoRealizado: partesTrabajo.trabajoRealizado,
+      firmadoEn: partesTrabajo.firmadoEn,
+      firmaUrl: partesTrabajo.firmaUrl,
+    })
+    .from(partesTrabajo)
+    .where(and(eq(partesTrabajo.id, id), eq(partesTrabajo.empresaId, usuario.empresaId)));
+  if (!parte) return null;
+  const trabajo = await trabajoAccesible(parte.trabajoId, usuario);
+  return trabajo ? { ...parte, trabajo } : null;
 }

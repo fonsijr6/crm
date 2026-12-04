@@ -23,6 +23,15 @@ export const verFechaHora = (d: Date) => formatoFechaHora.format(d);
 export const verFecha = (d: Date) => formatoFecha.format(d);
 export const verCita = (d: Date) => formatoCita.format(d);
 
+/** Duración legible entre dos instantes: "45 min", "2 h", "1 h 30 min". */
+export function verDuracion(inicio: Date, fin: Date): string {
+  const minutos = Math.max(0, Math.round((fin.getTime() - inicio.getTime()) / 60000));
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
 /** Diferencia en milisegundos entre la hora de Madrid y UTC en un instante dado. */
 function desfaseMadrid(instante: Date): number {
   const partes = Object.fromEntries(
