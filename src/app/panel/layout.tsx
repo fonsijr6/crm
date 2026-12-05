@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AvisoSuscripcion } from "@/components/aviso-suscripcion";
 import { Cabecera } from "@/components/cabecera";
 import { BarraNavegacion, NavegacionPanel } from "@/components/navegacion-panel";
 import { esPropietario, usuarioActual } from "@/lib/dal";
@@ -17,7 +18,12 @@ export default function LayoutPanel({ children }: LayoutProps<"/panel">) {
         </Cabecera>
       </div>
       {/* Abajo deja sitio a la barra de navegación del móvil y al botón «+ Trabajo». */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-40 sm:pt-10 md:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-40 sm:pt-10 md:pb-10">
+        <Suspense fallback={null}>
+          <AvisoSuscripcion />
+        </Suspense>
+        {children}
+      </main>
     </div>
   );
 }

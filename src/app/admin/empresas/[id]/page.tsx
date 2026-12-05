@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, getTableColumns } from "drizzle-orm";
 import * as z from "zod";
 import { db } from "@/db";
 import { empresas, usuarios } from "@/db/schema";
@@ -12,6 +12,14 @@ import { exigirSuperadmin } from "@/lib/dal";
 import { Cargando, Insignia, Tarjeta } from "@/components/ui";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { BotonRestablecer } from "./boton-restablecer";
+import { PanelSuscripcion } from "./suscripcion";
+import { ajustesDeFacturacion, pagadoHastaSql, pagosDe } from "@/lib/consultas-suscripcion";
+import { unirDireccion, verNumeroDocumento } from "@/lib/facturas";
+import { telefonoWhatsApp } from "@/lib/avisos";
+import { correoConfigurado } from "@/lib/correo";
+import { textoEnvioDocumento } from "@/lib/correo-factura";
+import { verEuros } from "@/lib/importes";
+import { estadoSuscripcion, inicioSiguientePago, USUARIOS_TARIFA_BASE } from "@/lib/suscripcion";
 
 export const metadata: Metadata = { title: "Empresa · Administración" };
 
@@ -37,14 +45,19 @@ async function DetalleEmpresa({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [empresa] = await db.select().from(empresas).where(eq(empresas.id, id));
+  const [empresa] = await db
+    .select({ ...getTableColumns(empresas), pagadoHasta: pagadoHastaSql })
+    .from(empresas)
+    .where(eq(empresas.id, id));
   if (!empresa) notFound();
+  const [pagos, ajustes] = await Promise.all([pagosDe(id), ajustesDeFacturacion()]);
 
   const equipo = await db
     .select({
       id: usuarios.id,
       nombre: usuarios.nombre,
       email: usuarios.email,
+      telefono: usuarios.telefono,
       rol: usuarios.rol,
       activo: usuarios.activo,
       ultimoAcceso: usuarios.ultimoAcceso,
@@ -92,6 +105,41 @@ async function DetalleEmpresa({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </dl>
       </Tarjeta>
+
+      <PanelSuscripcion
+        empresaId={empresa.id}
+        suscripcion={estadoSuscripcion(empresa)}
+        cuotaCentimos={empresa.cuotaCentimos}
+        pruebaHasta={empresa.pruebaHasta}
+        nota={empresa.notaSuscripcion}
+        pagos={pagos.map((p) => ({
+          ...p,
+          envio:
+            p.facturaTipo && p.facturaAnio && p.facturaNumero && p.facturaConcepto
+              ? textoEnvioDocumento({
+                  tipo: p.facturaTipo,
+                  empresa: empresa.nombre,
+                  referencia: verNumeroDocumento(p.facturaTipo, p.facturaAnio, p.facturaNumero),
+                  total: verEuros(p.importeCentimos),
+                  concepto: p.facturaConcepto,
+                  emisor: ajustes?.nombre ?? "",
+                })
+              : null,
+        }))}
+        siguienteDesde={inicioSiguientePago(empresa.pagadoHasta, empresa.pruebaHasta)}
+        usuariosActivos={equipo.filter((u) => u.activo).length}
+        tarifaBase={USUARIOS_TARIFA_BASE}
+        facturacion={{
+          nombre: empresa.nombre,
+          nif: empresa.nif ?? "",
+          direccion: unirDireccion(empresa.direccion, empresa.codigoPostal, empresa.localidad, empresa.provincia) ?? "",
+          email: empresa.email ?? equipo.find((u) => u.rol === "propietario")?.email ?? "",
+          whatsapp: telefonoWhatsApp(empresa.telefono ?? equipo.find((u) => u.rol === "propietario")?.telefono),
+          listos: !!ajustes,
+          emiteFacturas: !!ajustes?.emiteFacturas,
+          correoConfigurado: correoConfigurado(),
+        }}
+      />
 
       <Tarjeta className="space-y-4">
         <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Usuarios</h2>

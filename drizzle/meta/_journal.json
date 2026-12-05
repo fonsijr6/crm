@@ -50,6 +50,27 @@
       "when": 1796414472278,
       "tag": "0006_jornada",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796488567867,
+      "tag": "0007_suscripciones",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796489145950,
+      "tag": "0008_facturas_y_avisos_de_pago",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796490123422,
+      "tag": "0009_recibos_de_pago",
+      "breakpoints": true
     }
   ]
 }

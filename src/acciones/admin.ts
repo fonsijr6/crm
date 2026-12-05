@@ -16,6 +16,7 @@ import {
   emailOpcional,
   erroresDe,
   MAX,
+  MAX_CENTIMOS,
   nifOpcional,
   obligatorio,
   opcional,
@@ -23,6 +24,8 @@ import {
 } from "@/lib/validaciones";
 import { cifrarPassword, generarPasswordTemporal } from "@/lib/password";
 import { cerrarTodasLasSesiones } from "@/lib/sesion";
+import { hoyMadrid, leerEuros } from "@/lib/importes";
+import { DIAS_PRUEBA, sumarDias } from "@/lib/suscripcion";
 
 /** Credenciales que se muestran UNA sola vez al administrador para que se las pase al cliente. */
 export type Credenciales = { nombre: string; email: string; password: string };
@@ -43,6 +46,12 @@ const esquemaEmpresa = z.object({
   codigoPostal: codigoPostalOpcional,
   localidad: opcional(MAX.localidad),
   provincia: opcional(MAX.localidad),
+  cuota: z
+    .string()
+    .transform((v) => (v === "" ? null : leerEuros(v)))
+    .refine((v) => v === null || v >= 0, { error: "Escribe una cuota válida, por ejemplo 25 o 29,90." })
+    .refine((v) => v === null || v <= MAX_CENTIMOS, { error: "La cuota es demasiado alta." }),
+  prueba: z.string().transform((v) => v === "on"),
 });
 const CAMPOS_EMPRESA = [
   "nombre",
@@ -56,6 +65,8 @@ const CAMPOS_EMPRESA = [
   "codigoPostal",
   "localidad",
   "provincia",
+  "cuota",
+  "prueba",
 ] as const;
 
 export type EstadoAltaEmpresa =
@@ -96,6 +107,8 @@ async function alta(formData: FormData): Promise<EstadoAltaEmpresa> {
         codigoPostal: d.codigoPostal,
         localidad: d.localidad,
         provincia: d.provincia,
+        cuotaCentimos: d.cuota,
+        pruebaHasta: d.prueba ? sumarDias(hoyMadrid(), DIAS_PRUEBA) : null,
       }),
       db.insert(usuarios).values({
         empresaId,

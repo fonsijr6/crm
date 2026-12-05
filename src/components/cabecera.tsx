@@ -49,6 +49,14 @@ async function ContenidoCabecera({ titulo, inicio }: { titulo?: string; inicio: 
       </Link>
       {usuario && (
         <div className="order-2 flex shrink-0 items-center gap-1">
+          {usuario.rol === "propietario" && (
+            <Link
+              href="/panel/suscripcion"
+              className="rounded-md px-2.5 py-1.5 text-sm font-medium text-marca-100 hover:bg-marca-800 hover:text-white"
+            >
+              Suscripción
+            </Link>
+          )}
           <Link
             href="/cambiar-password"
             className="rounded-md px-2.5 py-1.5 text-sm font-medium text-marca-100 hover:bg-marca-800 hover:text-white"

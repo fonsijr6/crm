@@ -19,6 +19,7 @@ import {
   check,
   numeric,
   date,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -80,8 +81,14 @@ export const empresas = pgTable("empresas", {
   localidad: text("localidad"),
   provincia: text("provincia"),
   activa: boolean("activa").notNull().default(true), // para suspender el acceso si deja de pagar
+  /** Cuota mensual pactada con la empresa (null: aún sin cuota, o gratis). */
+  cuotaCentimos: integer("cuota_centimos"),
+  /** Último día de la prueba gratis (null: sin prueba). */
+  pruebaHasta: date("prueba_hasta", { mode: "string" }),
+  /** Notas internas del superadmin sobre lo pactado (tarifa, descuentos, cómo paga…). */
+  notaSuscripcion: text("nota_suscripcion"),
   ...fechas,
-});
+}, (t) => [check("empresas_cuota_no_negativa", sql`${t.cuotaCentimos} is null or ${t.cuotaCentimos} >= 0`)]);
 
 // ---------------------------------------------------------------------------
 // Usuarios (tú, los dueños y sus empleados)
@@ -554,4 +561,120 @@ export const correccionesJornada = pgTable(
     creadoEn: fechas.creadoEn,
   },
   (t) => [index("correcciones_jornada_tramo_idx").on(t.tramoId)],
+);
+
+// ---------------------------------------------------------------------------
+// Suscripción: pagos que cada empresa te hace a ti por usar el CRM
+// ---------------------------------------------------------------------------
+
+/** Cada pago cubre un periodo; la empresa está pagada hasta el mayor `cubreHasta`. */
+export const pagosSuscripcion = pgTable(
+  "pagos_suscripcion",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    importeCentimos: integer("importe_centimos").notNull(),
+    /** Día en que te pagaron. */
+    fecha: date("fecha", { mode: "string" }).notNull(),
+    metodo: metodoCobro("metodo").notNull(),
+    cubreDesde: date("cubre_desde", { mode: "string" }).notNull(),
+    cubreHasta: date("cubre_hasta", { mode: "string" }).notNull(),
+    nota: text("nota"),
+    /** false: el cliente avisó desde su panel de que ha pagado y falta que lo confirmes. No cuenta hasta entonces. */
+    confirmado: boolean("confirmado").notNull().default(true),
+    /** Quién avisó del pago desde el panel (null si lo anotaste tú). */
+    avisadoPor: uuid("avisado_por").references(() => usuarios.id, { onDelete: "set null" }),
+    creadoEn: fechas.creadoEn,
+  },
+  (t) => [
+    index("pagos_suscripcion_empresa_idx").on(t.empresaId, t.cubreHasta),
+    index("pagos_suscripcion_fecha_idx").on(t.fecha),
+    check("pagos_suscripcion_importe_positivo", sql`${t.importeCentimos} > 0`),
+    check("pagos_suscripcion_periodo", sql`${t.cubreHasta} >= ${t.cubreDesde}`),
+  ],
+);
+
+/** Tus datos fiscales y cómo te pueden pagar (una sola fila, id = 1). */
+export const ajustesFacturacion = pgTable(
+  "ajustes_facturacion",
+  {
+    id: smallint("id").primaryKey().default(1),
+    nombre: text("nombre").notNull(),
+    nif: text("nif").notNull(),
+    direccion: text("direccion"),
+    codigoPostal: text("codigo_postal"),
+    localidad: text("localidad"),
+    provincia: text("provincia"),
+    email: text("email"),
+    telefono: text("telefono"),
+    /** Datos para pagar que ve el cliente en su panel. */
+    iban: text("iban"),
+    bizum: text("bizum"),
+    instruccionesPago: text("instrucciones_pago"),
+    ivaPorcentaje: smallint("iva_porcentaje").notNull().default(21),
+    /** true cuando estás dado de alta y puedes emitir facturas con IVA. Si no, se hacen recibos de pago. */
+    emiteFacturas: boolean("emite_facturas").notNull().default(false),
+    actualizadoEn: fechas.actualizadoEn,
+  },
+  (t) => [
+    check("ajustes_facturacion_una_fila", sql`${t.id} = 1`),
+    check("ajustes_facturacion_iva", sql`${t.ivaPorcentaje} between 0 and 100`),
+  ],
+);
+
+/** «factura»: factura con IVA (estás dado de alta). «recibo»: justificante de pago, no es una factura. */
+export const tipoDocumentoPago = pgEnum("tipo_documento_pago", ["factura", "recibo"]);
+
+/** Datos fiscales de quien emite o recibe una factura, copiados en el momento de hacerla. */
+export type DatosFiscales = {
+  nombre: string;
+  /** Puede faltar en el cliente de un recibo. */
+  nif: string | null;
+  direccion: string | null;
+  email?: string | null;
+  telefono?: string | null;
+};
+
+/**
+ * Facturas que emites a las empresas por la suscripción. No se borran nunca
+ * (la numeración tiene que ser correlativa) y guardan una copia de los datos
+ * de ambas partes, para que la factura no cambie si luego se editan.
+ */
+export const facturas = pgTable(
+  "facturas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "no action" }),
+    pagoId: uuid("pago_id")
+      .notNull()
+      .references(() => pagosSuscripcion.id, { onDelete: "no action" }),
+    /** Cada tipo lleva su propia numeración: F-2026-0001 y R-2026-0001. */
+    tipo: tipoDocumentoPago("tipo").notNull().default("factura"),
+    anio: smallint("anio").notNull(),
+    numero: integer("numero").notNull(),
+    /** Fecha de expedición. */
+    fecha: date("fecha", { mode: "string" }).notNull(),
+    /** Fecha de la operación (el día del pago), si es distinta de la de expedición. */
+    fechaOperacion: date("fecha_operacion", { mode: "string" }),
+    emisor: jsonb("emisor").$type<DatosFiscales>().notNull(),
+    receptor: jsonb("receptor").$type<DatosFiscales>().notNull(),
+    concepto: text("concepto").notNull(),
+    baseCentimos: integer("base_centimos").notNull(),
+    ivaPorcentaje: smallint("iva_porcentaje").notNull(),
+    cuotaIvaCentimos: integer("cuota_iva_centimos").notNull(),
+    totalCentimos: integer("total_centimos").notNull(),
+    enviadaEn: timestamp("enviada_en", { withTimezone: true }),
+    enviadaA: text("enviada_a"),
+    creadoEn: fechas.creadoEn,
+  },
+  (t) => [
+    uniqueIndex("facturas_numero_unico").on(t.tipo, t.anio, t.numero),
+    uniqueIndex("facturas_pago_unico").on(t.pagoId),
+    index("facturas_empresa_idx").on(t.empresaId),
+    check("facturas_total", sql`${t.totalCentimos} = ${t.baseCentimos} + ${t.cuotaIvaCentimos}`),
+  ],
 );

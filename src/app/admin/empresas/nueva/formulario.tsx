@@ -6,6 +6,7 @@ import { crearEmpresa } from "@/acciones/admin";
 import { Aviso, Campo, Tarjeta, claseBoton } from "@/components/ui";
 import { BotonEnviar } from "@/components/boton-enviar";
 import { PanelCredenciales } from "@/components/credenciales";
+import { DIAS_PRUEBA } from "@/lib/suscripcion";
 
 export function FormularioNuevaEmpresa() {
   const [estado, accion] = useActionState(crearEmpresa, undefined);
@@ -86,6 +87,37 @@ export function FormularioNuevaEmpresa() {
             type="email"
             required
             errores={e?.propietarioEmail}
+          />
+        </div>
+      </Tarjeta>
+
+      <Tarjeta className="space-y-4">
+        <div>
+          <h2 className="text-[1.0625rem] font-extrabold text-zinc-950">Suscripción</h2>
+          <p className="text-sm text-zinc-500">Lo puedes cambiar más adelante en la ficha de la empresa.</p>
+        </div>
+        <label className="flex items-start gap-3 text-sm text-zinc-800">
+          <input
+            type="checkbox"
+            name="prueba"
+            // Al volver con errores, el navegador solo envía la casilla si estaba marcada.
+            defaultChecked={estado?.valores ? estado.valores.prueba === "on" : true}
+            className="mt-0.5 size-4 accent-marca-700"
+          />
+          <span>
+            <span className="font-medium">Empezar con {DIAS_PRUEBA} días de prueba gratis</span>
+            <span className="block text-zinc-500">Durante la prueba no tiene que pagar nada.</span>
+          </span>
+        </label>
+        <div className="sm:max-w-xs">
+          <Campo
+            etiqueta="Cuota mensual (€)"
+            name="cuota"
+            inputMode="decimal"
+            placeholder="Sin fijar"
+            defaultValue={estado?.valores?.cuota}
+            errores={e?.cuota}
+            ayuda="Opcional. Déjalo vacío si aún no lo habéis hablado."
           />
         </div>
       </Tarjeta>
